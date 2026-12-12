@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#173c36"><title>Ian’s Alpine Guide</title><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head>
+<body><header><a href="/" class="brand">Ian’s Alpine Guide</a><nav aria-label="Main"><a href="#desk">Study desk</a><a href="#agents">For agents</a></nav></header>
+<main><div class="hero"><div><h1>Ian’s Alpine Guide<span>.</span></h1><p>A study companion for <em>Mountaineering: The Freedom of the Hills</em>, tenth edition. Ask a question and trace the answer back to the page.</p></div></div>
+<div class="spread"><section id="desk"><h2>Study desk</h2><p class="status" id="status" role="status">Checking the collection…</p>
+<form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="Ask a focused question about the text"></textarea><div class="actions"><button id="submit">Ask the guide <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Try a sample question</button></div></form>
+<div id="answer" aria-live="polite"></div></section>
+<aside id="agents"><h2>For Ian’s agent</h2><p>Run the guide on the same computer as your agent. Give it the integration guide below.</p>
+<ol><li><strong>Check the collection.</strong> Read <code>/api/status</code> to identify the edition or sample.</li><li><strong>Ask one question.</strong> Send JSON to <code>POST /api/ask</code>.</li><li><strong>Keep the citations.</strong> Pair each claim with its PDF page. Say when the evidence is insufficient.</li></ol>
+<a class="resource" href="/llms.txt">Read the agent guide <span>↗</span></a><a class="resource" href="/openapi.json">Open the API schema <span>↗</span></a></aside></div>
+</main><footer>For off-mountain study. Use current local sources and qualified instruction for decisions in the field.</footer></body></html>
