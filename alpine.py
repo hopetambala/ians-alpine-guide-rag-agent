@@ -3,13 +3,18 @@
 import argparse
 import json
 import os
+import re
+import zipfile
 import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from guide import DEMO, ask, database, ingest, pdf_pages, status
+from curriculum import check, path_for
+from epub import read_book
+from reader import render
+from guide import tokens, DEMO, ask, database, ingest, pdf_pages, status
 
 SITE = Path(__file__).resolve().parent / "site"
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
@@ -48,8 +53,31 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = urlsplit(self.path).path
         if path == "/api/status":
-            with database(self.server.db_path) as db:
+            with database(self.server.db_path) as db, db:
+                db.execute("BEGIN")
                 self.respond(200, {"corpus": status(db), "model": self.server.model})
+        elif path == "/api/lessons":
+            with database(self.server.db_path) as db, db:
+                db.execute("BEGIN")
+                corpus = status(db)
+                self.respond(200, {"revision": corpus.get("revision"), "lessons": path_for(db, corpus)})
+        elif match := re.fullmatch(r"/(read|figure)/([0-9a-f]{16})/([0-9]{1,9})", path):
+            kind, revision, identifier = match.groups()
+            with database(self.server.db_path) as db, db:
+                db.execute("BEGIN")
+                if status(db).get("revision") != revision:
+                    self.respond(410, {"error": "Collection changed. Ask again for a current citation."})
+                    return
+                if kind == "read":
+                    content = render(db, revision, int(identifier))
+                    mime = "text/html"
+                else:
+                    row = db.execute("SELECT data FROM figures WHERE id=?", (int(identifier),)).fetchone()
+                    content, mime = row[0] if row else None, "image/jpeg"
+                if content is None:
+                    self.respond(404, {"error": "Unknown source location"})
+                else:
+                    self.respond(200, content, mime)
         elif path in ASSETS:
             name, mime = ASSETS[path]
             self.respond(200, (SITE / name).read_bytes(), mime)
@@ -59,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local_request():
             return
-        if self.path != "/api/ask":
+        if self.path not in ("/api/ask", "/api/check"):
             self.respond(404, {"error": "Unknown path"})
             return
         if self.headers.get_content_type() != "application/json":
@@ -74,7 +102,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("Expected a JSON object")
             with database(self.server.db_path) as db:
-                result = ask(db, payload.get("question"), self.server.model)
+                result = (check(db, payload) if self.path == "/api/check" else
+                          ask(db, payload.get("question"), self.server.model))
         except ValueError as e:
             self.respond(400, {"error": str(e)})
             return
@@ -86,8 +115,8 @@ def main():
     parser.add_argument("--db", default=os.environ.get("ALPINE_DB", "data/guide.sqlite3"))
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="Replace active index with two original practice pages")
-    load = commands.add_parser("ingest", help="Replace active index with your searchable 10th-edition PDF")
-    load.add_argument("pdf", type=Path)
+    load = commands.add_parser("ingest", help="Replace active index with your 10th-edition EPUB or searchable PDF")
+    load.add_argument("book", type=Path)
     commands.add_parser("status")
     query = commands.add_parser("ask")
     query.add_argument("question")
@@ -105,7 +134,11 @@ def main():
         if args.command == "demo":
             result = ingest(db, ((i, str(i), page) for i, page in enumerate(DEMO, 1)), demo=True)
         elif args.command == "ingest":
-            result = ingest(db, pdf_pages(args.pdf))
+            if args.book.is_dir() or args.book.suffix.lower() == ".epub":
+                read_book(db, args.book, tokens)
+                result = status(db)
+            else:
+                result = ingest(db, pdf_pages(args.book))
         elif args.command == "ask":
             result = ask(db, args.question, model)
         else:
@@ -118,5 +151,5 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         pass
-    except (ImportError, OSError, ValueError) as error:
+    except (ImportError, OSError, ValueError, zipfile.BadZipFile) as error:
         sys.exit(str(error))

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ian’s Alpine Guide",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "servers": [
     {
@@ -152,6 +152,149 @@
           }
         }
       }
+    },
+    "/api/lessons": {
+      "get": {
+        "operationId": "getLearningPath",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Lesson"
+                      }
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "lessons"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/check": {
+      "post": {
+        "operationId": "checkLessonAnswer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lesson": {
+                    "type": "string"
+                  },
+                  "choice": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "save": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "revision": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "lesson",
+                  "choice",
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "correct": {
+                      "type": "boolean"
+                    },
+                    "saved": {
+                      "type": "boolean"
+                    },
+                    "feedback": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "correct",
+                    "saved",
+                    "feedback"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, unavailable reading, or collection changed"
+          }
+        }
+      }
+    },
+    "/read/{revision}/{id}": {
+      "get": {
+        "operationId": "readCitedSection",
+        "parameters": [
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local textbook section with figures and captions",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Collection changed"
+          },
+          "404": {
+            "description": "Unknown section"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -184,6 +327,21 @@
           },
           "skipped": {
             "type": "integer"
+          },
+          "format": {
+            "const": "epub"
+          },
+          "chapters": {
+            "type": "integer"
+          },
+          "sections": {
+            "type": "integer"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
           }
         },
         "required": [
@@ -205,13 +363,39 @@
           },
           "excerpt": {
             "type": "string"
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "pdf_page",
-          "page_label",
           "excerpt"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "pdf_page",
+              "page_label"
+            ]
+          },
+          {
+            "required": [
+              "chapter",
+              "section",
+              "locator",
+              "url"
+            ]
+          }
         ]
       },
       "Answer": {
@@ -223,7 +407,8 @@
               "answered",
               "evidence_only",
               "insufficient_evidence",
-              "empty"
+              "empty",
+              "lesson"
             ]
           },
           "claims": {
@@ -258,6 +443,14 @@
           },
           "notice": {
             "type": "string"
+          },
+          "retrieval_attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/Lesson"
           }
         },
         "required": [
@@ -265,6 +458,74 @@
           "claims",
           "sources",
           "corpus"
+        ]
+      },
+      "Lesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "activity": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "reading": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prerequisite": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "chapter",
+          "section",
+          "activity",
+          "prompt",
+          "question",
+          "reading",
+          "prerequisite",
+          "minutes",
+          "completed",
+          "options"
         ]
       }
     }
