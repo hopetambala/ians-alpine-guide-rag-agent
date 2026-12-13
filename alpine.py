@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self, code, data, mime="application/json"):
         body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", mime if mime.startswith(("image/", "font/")) else mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime == "application/octet-stream" or mime.startswith(("image/", "font/")) else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -92,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(200, briefing(params.get("area", [""])[0]))
             except ValueError as error:
                 self.respond(400, {"error": str(error)})
+        elif path == "/book.enc" and (ROOT / "gift/book.enc").is_file():
+            self.respond(200, (ROOT / "gift/book.enc").read_bytes(), "application/octet-stream")
         elif path in DOCS:
             self.respond(200, document_page(ROOT / DOCS[path]), "text/html")
         elif match := re.fullmatch(r"/(read|figure)/([0-9a-f]{16})/([0-9]{1,9})", path):

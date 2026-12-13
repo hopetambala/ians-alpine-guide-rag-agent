@@ -1,13 +1,15 @@
 # Ian’s Alpine Guide
 
-Ian, your gift turns the chat app you already use into a mountaineering study partner. Unwrap it, then paste the message below into **Claude, Codex, ChatGPT or Cursor**. Your agent can help connect the tutor and bring you to your first reading.
+Ian, scan the QR on the **printed gift card from Hope**, unwrap the gift and tap **Download your book**. Hope bought the EPUB for you. You can download it without an email address or GitHub account. If you scan on your phone, transfer the downloaded EPUB to the computer where you want to study.
 
-[Unwrap Ian’s gift](https://hopetambala.github.io/ians-alpine-guide-rag-agent/) · [Print the 4 × 6 QR card](gift/ians-alpine-gift-card.pdf) · [Read the independent course review](review/course-preparation.md)
+Now open **Claude, Codex, ChatGPT or Cursor** and paste the message below. When your agent asks where the book is, give it the path to the file on your computer. Keep the printed QR and its private link to yourself.
+
+[Preview the gift website](https://hopetambala.github.io/ians-alpine-guide-rag-agent/) · [Preview the public card design](gift/ians-alpine-gift-card.pdf) · [Read the independent course review](review/course-preparation.md)
 
 ## Give this message to your agent
 
 ```text
-Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Use my own copy of Mountaineering: The Freedom of the Hills, 10th edition. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.
+Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Hope bought me Mountaineering: The Freedom of the Hills, 10th edition. I can download the EPUB from my printed gift card. Ask me for its local file path when you need it. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.
 ```
 
 A local coding agent with terminal access can run the setup on the computer holding your book. A hosted ChatGPT conversation can walk you through it. To call the private tutor from ChatGPT on the web, your workspace needs a custom MCP connection and a secure tunnel to that computer. [Instructions for your chat app](setup.md)
@@ -29,10 +31,10 @@ Check which book is loaded.
 python3 alpine.py status
 ```
 
-If the status shows the tenth edition and `"format": "epub"`, it’s ready. Otherwise, replace the path below with the path to your own EPUB. An unpacked EPUB folder works too. Importing replaces the active collection in the selected database.
+If the status shows the tenth edition and `"format": "epub"`, it’s ready. For a first import, save the gifted EPUB in Downloads as `Freedom-of-the-Hills-10th-Edition.epub` and run the command below. If you keep a different name or location, use its actual path. Importing replaces the active collection in the selected database.
 
 ```sh
-python3 alpine.py ingest "/path/to/your/book.epub"
+python3 alpine.py ingest "$HOME/Downloads/Freedom-of-the-Hills-10th-Edition.epub"
 ```
 
 Start the desk, leave the terminal open, and follow the link underneath. On your next visit, this is the only command you need. Press **Ctrl+C** in the terminal to close the desk.
@@ -65,7 +67,19 @@ A separate AI reviewer checked how the tutor handles course questions and field 
 
 ## Where your information goes
 
-The EPUB, its search index and your notebook stay out of the Git repository. The study desk runs on the loopback address. A connected chat app receives the passages or notebook details its tools return. An official-conditions lookup contacts the publishers for the example area you selected. You can use the local desk and read the book without an AI account.
+The original EPUB, the private QR card, the decryption key, your search index and notebook stay out of the Git repository. The website serves an encrypted copy. The printed QR supplies the information your browser needs to unlock it. The study desk runs on the loopback address. A connected chat app receives the passages or notebook details its tools return. An official-conditions lookup contacts the publishers for the example area you selected. You can use the local desk and read the book without an AI account.
+
+## Print Ian’s card
+
+Hope can print `data/gift-card/Ian-Christmas-Gift-Card.pdf` from the computer where the gift was prepared. Choose **4 × 6 inches** and **actual size**. The same folder contains `Ian-Christmas-Gift-Card.png` at 300 DPI. The card linked near the top of this page is a public design preview. The private card in `data/gift-card/` unlocks Ian’s book.
+
+To reproduce the private card on the preparation computer, use the purchased EPUB at `data/for-ian/Freedom-of-the-Hills-10th-Edition.epub`. Run these commands from the project folder using the existing gift key. The scripts read the key from its local file, so you can print the card without copying a secret into a command or a chat.
+
+```sh
+.venv/bin/python -m pip install cryptography Pillow reportlab pypdfium2
+.venv/bin/python gift/package_book.py
+.venv/bin/python gift/make_card.py https://hopetambala.github.io/ians-alpine-guide-rag-agent/ --key-file data/gift-book.key
+```
 
 ## For someone maintaining the gift
 

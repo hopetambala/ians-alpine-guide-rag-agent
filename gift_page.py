@@ -22,7 +22,7 @@ PREVIEW = f"""
         <div class="preview-check"><h3>Which part is the bight?</h3>
           <p>Point to it before you peek.</p>
           <details><summary>Reveal the answer</summary><p>The U-shaped bend in the middle is a bight. Trace it with your finger. Both ends of the cord are still free.</p></details>
-          <p>In the full tutor, ask “What is a bight?” to find it in your own copy. Open the reading, then choose whether to save your knowledge check.</p>
+          <p>In the full tutor, ask “What is a bight?” to find it in the book Hope bought you. Open the reading, then choose whether to save your knowledge check.</p>
         </div>
       </section>
       <section id="start" class="invite-start" aria-labelledby="start-title"><h2 id="start-title">Open your study desk.</h2>
@@ -59,7 +59,8 @@ def build():
     page = (SITE / "index.html").read_text()
     image = "data:image/webp;base64," + base64.b64encode((SITE / "sierra.webp").read_bytes()).decode("ascii")
     css = (SITE / "style.css").read_text().replace("url('/sierra.webp')", "url('" + image + "')")
-    script = (SITE / "gift.js").read_text()
+    scripts = "\n".join("<script>" + (SITE / filename).read_text() + "</script>"
+                        for filename in ("gift-book.js", "gift.js"))
     before, live = page.split("<!-- interactive-desk:begin -->")
     _, after = live.split("<!-- interactive-desk:end -->")
     _, footer = after.split("</main>")
@@ -67,8 +68,9 @@ def build():
     replacements = {
         '<link rel="stylesheet" href="/style.css">': "<style>" + css + "</style>",
         '<script defer src="/site.js"></script>': "",
+        '<script defer src="/gift-book.js"></script>': "",
         '<script defer src="/gift.js"></script>': "",
-        '</body>': "<script>" + script + "</script>\n</body>",
+        '</body>': scripts + "\n</body>",
         'src="/sierra.webp"': 'src="' + image + '"',
         '<a href="#path">Lessons</a><a href="/companion">Companion</a>':
             '<a href="#preview">First lesson</a><a href="#courses">Courses</a>',

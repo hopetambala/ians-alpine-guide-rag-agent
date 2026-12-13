@@ -5,9 +5,53 @@
   const open = document.getElementById("unwrap-gift")
   const skip = document.getElementById("skip-gift")
   const replay = document.getElementById("replay-gift")
-  const key = "ians-alpine-guide.gift-opened.v1"
+  const openedKey = "ians-alpine-guide.gift-opened.v1"
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
   let timer
+  let bookKey
+  const downloads = Array.from(document.querySelectorAll("[data-download-book]"))
+  const downloadStatuses = Array.from(document.querySelectorAll("[data-download-status]"))
+
+  function readCard() {
+    const fields = new URLSearchParams(location.hash.slice(1))
+    if (!fields.has("book")) return false
+    const values = fields.getAll("book")
+    // Remove the personal fragment before navigating anywhere. Keep it only in this tab's memory.
+    try {
+      history.replaceState(null, "", location.pathname + location.search)
+    } catch {
+      location.replace("#")
+    }
+    const validKey = values.length === 1 && values[0].length === 43 && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(values[0])
+    bookKey = validKey ? values[0] : undefined
+    document.querySelectorAll("[data-card-unlocked], [data-download-book]").forEach(node => { node.hidden = !validKey })
+    const instructions = document.querySelector("[data-card-instructions]")
+    instructions.hidden = validKey
+    if (!validKey) instructions.textContent = "Scan your personal printed gift card again to open the EPUB download. Save the book on your study computer."
+    downloadStatuses.forEach(status => { status.textContent = "" })
+    return true
+  }
+
+  let downloadInProgress = false
+  for (const button of downloads) {
+    button.addEventListener("click", async () => {
+      if (!bookKey || downloadInProgress) return
+      downloadInProgress = true
+      downloads.forEach(control => { control.disabled = true })
+      downloadStatuses.forEach(status => { status.textContent = "" })
+      const status = button.closest("section").querySelector("[data-download-status]")
+      status.textContent = "Preparing your EPUB…"
+      try {
+        await window.downloadGiftBook(bookKey)
+        status.textContent = "Your download has started. Save the EPUB on your study computer."
+      } catch {
+        status.textContent = "The download didn’t start. Check your internet connection and try again, or rescan your printed card."
+      } finally {
+        downloadInProgress = false
+        downloads.forEach(control => { control.disabled = false })
+      }
+    })
+  }
 
   function reveal(moveFocus) {
     clearTimeout(timer)
@@ -15,7 +59,7 @@
     cover.classList.remove("unwrapping")
     guide.hidden = false
     open.disabled = false
-    try { localStorage.setItem(key, "yes") } catch { /* Storage is optional. */ }
+    try { localStorage.setItem(openedKey, "yes") } catch { /* Storage is optional. */ }
     if (moveFocus) document.getElementById("guide-title").focus()
   }
 
@@ -63,10 +107,11 @@
     if (event.key === "Escape" && !cover.hidden) reveal(true)
   })
   window.addEventListener("hashchange", () => {
+    if (readCard()) { wrap(true); return }
     if (location.hash && !cover.hidden) reveal(false)
   })
 
   let opened = false
-  try { opened = localStorage.getItem(key) === "yes" } catch { /* File URLs may disable storage. */ }
-  if (!opened && !location.hash) wrap(false)
+  try { opened = localStorage.getItem(openedKey) === "yes" } catch { /* File URLs may disable storage. */ }
+  if (readCard() || (!opened && !location.hash)) wrap(false)
 })()

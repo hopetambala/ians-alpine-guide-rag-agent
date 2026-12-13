@@ -1,12 +1,12 @@
 # Use Ian’s guide in your own chat
 
-Open your preferred chat app and give your agent the message below. An agent that can open websites can also start from the gift’s own [public instructions](https://hopetambala.github.io/ians-alpine-guide-rag-agent/llms.txt).
+Scan the QR on your printed gift card from Hope, unwrap the gift, and tap **Download your book**. The download works without an email address or GitHub account. If you open the gift on a phone, transfer the EPUB to your study computer. Then open your preferred chat app and give your agent the message below. An agent that can open websites can also start from the gift’s own [public instructions](https://hopetambala.github.io/ians-alpine-guide-rag-agent/llms.txt).
 
 ```text
-Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Use my own copy of Mountaineering: The Freedom of the Hills, 10th edition. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.
+Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Hope bought me Mountaineering: The Freedom of the Hills, 10th edition. I can download the EPUB from my printed gift card. Ask me for its local file path when you need it. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.
 ```
 
-Have your copy of **Mountaineering: The Freedom of the Hills, 10th edition** on the computer where you want to study. This standard introductory reference is the book the tutor indexes. You can give a local agent the path to your EPUB when it asks. [Publisher’s edition details](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition)
+Hope has already bought **Mountaineering: The Freedom of the Hills, 10th edition** for you. Save the downloaded EPUB in Downloads as `Freedom-of-the-Hills-10th-Edition.epub`, or keep its current filename. Give your local agent the file path. Keep your printed QR and its private link out of the chat. This standard introductory reference is the book the tutor indexes. [Publisher’s edition details](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition)
 
 A local agent with terminal access can download the project, prepare it, and help register its Model Context Protocol (MCP) tools. In a hosted chat, the agent can guide you through steps that need to run on your computer. Hosted ChatGPT needs a workspace that allows custom MCP connections, the corresponding tunnel permissions and a running tunnel client before it can use the tutor. [ChatGPT connection](#chatgpt-on-the-web)
 
@@ -22,10 +22,10 @@ python3 -m venv .venv
 .venv/bin/python alpine.py status
 ```
 
-Look for the tenth-edition title and `"format": "epub"`. On a new computer, import your own book once. The command accepts a zipped EPUB or an unpacked EPUB folder.
+Look for the tenth-edition title and `"format": "epub"`. If that edition is already loaded, skip the import and try the question below. Otherwise, import the gifted EPUB once. The example uses the suggested Downloads filename. Substitute the actual path if you saved it elsewhere.
 
 ```sh
-.venv/bin/python alpine.py ingest "/path/to/your/book.epub"
+.venv/bin/python alpine.py ingest "$HOME/Downloads/Freedom-of-the-Hills-10th-Edition.epub"
 .venv/bin/python alpine.py ask "What is a bight?"
 ```
 

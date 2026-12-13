@@ -14,12 +14,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      book_sha256: ${{ steps.bundle.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - name: Build the public invitation
+        id: bundle
         run: |
           mkdir -p public
           python3 gift_page.py --output public/index.html
+          cp gift/book.enc public/book.enc
+          echo "digest=$(sha256sum public/book.enc | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           cp AGENTS.md public/llms.txt
           cp gift/ians-alpine-gift-card.pdf public/gift-card.pdf
           repo="https://github.com/$GITHUB_REPOSITORY/blob/main"
@@ -40,3 +45,10 @@ jobs:
       - name: Publish the gift
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the published encrypted book
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          BOOK_SHA256: ${{ needs.build.outputs.book_sha256 }}
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors -o "$RUNNER_TEMP/served-book.enc" "${PAGE_URL%/}/book.enc?release=$GITHUB_SHA"
+          echo "$BOOK_SHA256  $RUNNER_TEMP/served-book.enc" | sha256sum --check

@@ -190,3 +190,8 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
   .hero-photo img{height:clamp(126px,30vw,172px)}
   .agent-prompt textarea{min-height:170px}
 }
+.hero-copy>p.book-handoff:not(.eyebrow){padding-left:14px;border-left:2px solid #a15c41;font-size:16px;margin:0 0 20px}
+.gift-home .download-status:empty{display:none}
+.gift-home .hero-copy>p.download-status,.agent-intro .download-status{font-size:15px;margin:10px 0;color:#344b40}
+.gift-home .book-link{padding:9px 0;margin-bottom:6px;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.hero-copy:has([data-download-book]:not([hidden])) #start-guide{background:transparent;color:var(--ink)}
