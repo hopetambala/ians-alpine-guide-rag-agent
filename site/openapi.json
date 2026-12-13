@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ian’s Alpine Guide",
-    "version": "2.0.0"
+    "version": "3.0.0"
   },
   "servers": [
     {
@@ -323,6 +323,523 @@
           }
         }
       }
+    },
+    "/api/areas": {
+      "get": {
+        "operationId": "listAreas",
+        "summary": "List the supported reference points",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "latitude": {
+                            "type": "number"
+                          },
+                          "longitude": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "latitude",
+                          "longitude"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "areas"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/advisories": {
+      "get": {
+        "operationId": "getAdvisories",
+        "summary": "Retrieve official bulletins and manual source links for a point",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "latitude": {
+                          "type": "number"
+                        },
+                        "longitude": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "latitude",
+                        "longitude"
+                      ]
+                    },
+                    "fetched_at": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "limitation": {
+                      "type": "string"
+                    },
+                    "preparation": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "location",
+                    "fetched_at",
+                    "sources",
+                    "limitation",
+                    "preparation"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported value"
+          }
+        },
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/course-paths": {
+      "get": {
+        "operationId": "getCoursePaths",
+        "summary": "Preview course requirements and lesson prerequisites",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string",
+                      "enum": [
+                        "general",
+                        "wtc",
+                        "iag"
+                      ]
+                    },
+                    "revision": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "courses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "revision",
+                    "courses"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported value"
+          }
+        },
+        "parameters": [
+          {
+            "name": "goal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "general",
+                "wtc",
+                "iag"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/practice": {
+      "get": {
+        "operationId": "suggestDeskPractice",
+        "summary": "Find a desk exercise for the learner’s equipment and goal",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lesson_id": {
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "basis": {
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "lesson_id",
+                    "topic",
+                    "basis",
+                    "prompt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources": {
+      "get": {
+        "operationId": "getSources",
+        "summary": "Inspect source provenance and review status",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "review": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "sources",
+                    "review"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/learner": {
+      "get": {
+        "operationId": "getLearner",
+        "summary": "Read the private study notebook",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "goal": {
+                      "type": "string",
+                      "enum": [
+                        "general",
+                        "wtc",
+                        "iag"
+                      ]
+                    },
+                    "goal_note": {
+                      "type": "string"
+                    },
+                    "equipment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "practice": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "suggestion": {
+                      "type": "object",
+                      "properties": {
+                        "lesson_id": {
+                          "type": "string"
+                        },
+                        "topic": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "lesson_id",
+                        "topic",
+                        "basis",
+                        "prompt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "goal",
+                    "goal_note",
+                    "equipment",
+                    "practice",
+                    "suggestion"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "updateLearner",
+        "summary": "Save one explicitly authorized notebook edit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "set_goal",
+                      "upsert_equipment",
+                      "remove_equipment",
+                      "upsert_practice",
+                      "remove_practice"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "consent": {
+                    "const": true
+                  },
+                  "goal": {
+                    "type": "string",
+                    "enum": [
+                      "general",
+                      "wtc",
+                      "iag"
+                    ]
+                  },
+                  "goal_note": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "practice-cord",
+                      "compass",
+                      "map",
+                      "pack",
+                      "clothing",
+                      "other"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "const": true
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "navigation",
+                      "packing",
+                      "cord",
+                      "camp",
+                      "field-experience",
+                      "other"
+                    ]
+                  },
+                  "setting": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "class",
+                      "outing"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "practiced_on": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "action",
+                  "version",
+                  "consent"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "goal": {
+                      "type": "string",
+                      "enum": [
+                        "general",
+                        "wtc",
+                        "iag"
+                      ]
+                    },
+                    "goal_note": {
+                      "type": "string"
+                    },
+                    "equipment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "practice": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "suggestion": {
+                      "type": "object",
+                      "properties": {
+                        "lesson_id": {
+                          "type": "string"
+                        },
+                        "topic": {
+                          "type": "string"
+                        },
+                        "basis": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "lesson_id",
+                        "topic",
+                        "basis",
+                        "prompt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "goal",
+                    "goal_note",
+                    "equipment",
+                    "practice",
+                    "suggestion"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or missing consent"
+          },
+          "409": {
+            "description": "Refresh the notebook version"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -357,7 +874,7 @@
             "type": "integer"
           },
           "format": {
-            "const": "epub"
+            "enum": ["epub", "pdf"]
           },
           "chapters": {
             "type": "integer"
@@ -402,6 +919,9 @@
             "type": "string"
           },
           "url": {
+            "type": "string"
+          },
+          "source_type": {
             "type": "string"
           }
         },
@@ -479,6 +999,12 @@
           },
           "lesson": {
             "$ref": "#/components/schemas/Lesson"
+          },
+          "route": {
+            "type": "string"
+          },
+          "redirect_url": {
+            "type": "string"
           }
         },
         "required": [

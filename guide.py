@@ -10,11 +10,15 @@ import urllib.request
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from curriculum import lesson_request, path_for, recommended, redirect, vocabulary_claim
+from course_paths import ensure_schema
+from curriculum import learning_path, lesson_request, vocabulary_claim
+from learner import suggest_practice
+from sources import traced_ask
+from tutor_policy import TECHNIQUE, course_ids, field_chapter, field_decision, incident, provider_result, requests_reading, safe_provider_part, safe_study_part
 from epub import schema, clear
-from retrieval import retrieve
+from retrieval import definition_term, is_definition, retrieve
 
-BOOK = "Mountaineering: The Freedom of the Hills"
+PDF_TITLE = "Imported PDF"
 SAMPLE = "Ian’s practice notebook"
 DEMO = [
     ("Trail journal. On a practice walk Ian carried a pocket notebook. At the trailhead he wrote the date, trail name and his starting time. He sketched a distinctive landmark on the next line."),
@@ -41,6 +45,13 @@ def database(path):
             db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(
                 terms, body UNINDEXED, page UNINDEXED, label UNINDEXED, tokenize='porter unicode61')""")
             schema(db)
+            # Older imports assigned the textbook's title and edition to every PDF.
+            # EPUB imports have a publication record and keep their package metadata.
+            legacy_pdf = """kind='book' AND (title IS NOT ? OR edition IS NOT NULL)
+                            AND NOT EXISTS (SELECT 1 FROM publication)"""
+            if db.execute("SELECT 1 FROM corpus WHERE " + legacy_pdf, (PDF_TITLE,)).fetchone():
+                db.execute("UPDATE corpus SET title=?, edition=NULL WHERE " + legacy_pdf, (PDF_TITLE, PDF_TITLE))
+            ensure_schema(db)
             db.execute("CREATE TABLE IF NOT EXISTS study_progress (revision TEXT, lesson TEXT, PRIMARY KEY(revision,lesson))")
             db.execute("""CREATE TABLE IF NOT EXISTS concept_memory (
                 revision TEXT NOT NULL, concept TEXT NOT NULL, variant INTEGER, version INTEGER NOT NULL,
@@ -83,7 +94,7 @@ def ingest(db, pages, *, demo=False):
         if not chunks:
             raise ValueError("No readable text. Run OCR on a scanned PDF, then import again.")
         db.execute("INSERT INTO corpus VALUES (?,?,?,?,?,?)",
-                   (SAMPLE if demo else BOOK, None if demo else 10, "demo" if demo else "book",
+                   (SAMPLE if demo else PDF_TITLE, None, "demo" if demo else "book",
                     digest.hexdigest()[:16], count, skipped))
     return status(db)
 
@@ -97,6 +108,8 @@ def status(db):
     if publication:
         info.pop("pages")
         info.update(publication)
+    elif info["kind"] == "book":
+        info["format"] = "pdf"
     return info
 
 
@@ -120,7 +133,7 @@ def search(db, question):
         best = max(windows, key=overlap)
         if overlap(best) < min(2, math.ceil(len(terms)/3)):
             continue
-        hits.append({"id": f"S{len(hits)+1}", "pdf_page": row["page"], "page_label": row["label"],
+        hits.append({"id": f"S{len(hits)+1}", "source_type": "page", "pdf_page": row["page"], "page_label": row["label"],
                      "excerpt": " ".join(best), "context": row["body"]})
         seen.add(row["page"])
         if len(hits) == 3:
@@ -159,6 +172,7 @@ def generate(model, question, hits):
     return claims
 
 
+@traced_ask
 def ask(db, question, model=None):
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 1000:
         raise ValueError("question must contain 1–1000 characters")
@@ -166,45 +180,97 @@ def ask(db, question, model=None):
     with db:
         db.execute("BEGIN")
         corpus = status(db)
-        route = lesson_request(question) if corpus.get("format") == "epub" else None
-        if route:
-            lessons = [l for l in path_for(db, corpus) if l["reading"]]
-            if route == "next":
-                lesson = recommended(lessons)
-            else:
-                lesson = next((l for l in lessons if l["id"] == route), None)
+        result = {"status": "empty" if corpus["kind"] == "empty" else "insufficient_evidence",
+                  "corpus": corpus, "claims": [], "sources": [], "route": "textbook", "retrieval_attempts": 0}
+        decision = incident(question) or field_decision(question)
+        if decision:
+            result.update(notice=decision.notice, route=decision.route, status="insufficient_evidence")
+            if decision.route == "readiness" and course_ids(question):
+                result = provider_result(question + " entry requirements", corpus)
+                result.update(route="readiness", notice=decision.notice)
+                return result
+            if decision.url:
+                result["redirect_url"] = decision.url
+            if decision.route == "field_technique":
+                scope = safe_provider_part(question)
+                if scope:
+                    course = provider_result(scope, corpus)
+                    if course["claims"]:
+                        course.update(route="mixed", notice=decision.notice)
+                        return course
+            study = safe_study_part(question) if decision.route != "emergency" else None
+            if not study:
+                return result
+            question = study
+            result["route"] = "mixed"
+        elif course_ids(question):
+            course = provider_result(question, corpus)
+            goals = course_ids(question)
+            if (len(goals) == 1 and corpus.get("format") == "epub" and
+                    re.search(r"\b(study|start|prepare|learn first)\b", question, re.I)):
+                path = learning_path(db, corpus, goals[0])
+                lesson = next((item for item in path["lessons"] if item["id"] == path["recommended_lesson"]), None)
+                if lesson:
+                    course["lesson"] = lesson
+            return course
+
+        epub = corpus.get("format") == "epub"
+        route = lesson_request(question) if epub else None
+        practice_request = re.fullmatch(r"(?:give me|suggest|recommend|choose)(?: an?| my)? "
+                                       r"(?:(?:next|desk|study|personalized|practice) )*(?:exercise|drill|practice)"
+                                       r"(?: (?:for me|for today|using my (?:gear|equipment)))?[?.!]*",
+                                       question.strip().casefold())
+        practice_request = practice_request or (route == "next" and re.search(r"\bpracti[cs]e\b", question, re.I))
+        if epub and (route or practice_request):
+            path = learning_path(db, corpus)
+            selection = path["recommended_lesson"] if route == "next" else route
+            if practice_request:
+                practice = suggest_practice(db)
+                result["practice"] = practice
+                selection = practice["lesson_id"]
+            lesson = next((item for item in path["lessons"] if item["id"] == selection and item["reading"]), None)
             if lesson:
-                return {"status": "lesson", "lesson": lesson, "corpus": corpus, "claims": [],
-                        "sources": [], "retrieval_attempts": 0}
-        notice = redirect(question) if corpus["kind"] == "book" else None
-        attempts = 0
-        if notice:
-            hits = []
-        elif corpus.get("format") == "epub":
+                result.update(status="lesson", route="practice" if practice_request else "lesson", lesson=lesson)
+                return result
+        if epub:
             mode = os.environ.get("ALPINE_RETRIEVAL", "lexical")
             if mode not in ("lexical", "hybrid", "semantic"):
                 raise ValueError("ALPINE_RETRIEVAL must be lexical, hybrid, or semantic")
-            hits, attempts = retrieve(db, question, tokens, corpus["revision"], mode)
+            hits, result["retrieval_attempts"] = retrieve(db, question, tokens, corpus["revision"], mode)
         else:
             hits = search(db, question)
-    result = {"status": "empty" if corpus["kind"] == "empty" else "insufficient_evidence",
-              "corpus": corpus, "claims": [], "sources": []}
-    if corpus.get("format") == "epub":
-        result["retrieval_attempts"] = attempts
-    if notice:
-        result["notice"] = notice
+            result["retrieval_attempts"] = int(corpus["kind"] != "empty")
     if not hits:
         return result
+    if epub and any(field_chapter(hit) for hit in hits):
+        if requests_reading(question):
+            # A chapter pointer can be helpful without delivering a procedure in the chat.
+            for hit in hits:
+                if field_chapter(hit):
+                    hit.update(excerpt="", context="")
+            result.setdefault("notice", "Open the cited chapter sections for background reading before supervised instruction.")
+        else:
+            if field_chapter(hits[0]) and not definition_term(question):
+                result.update(status="insufficient_evidence", route=TECHNIQUE.route, notice=TECHNIQUE.notice)
+                return result
+            hits = [hit for hit in hits if not field_chapter(hit)]
+            if not hits:
+                result.update(status="insufficient_evidence", route=TECHNIQUE.route, notice=TECHNIQUE.notice)
+                return result
     result["sources"] = [{k: v for k, v in hit.items() if k != "context"} for hit in hits]
     result["status"] = "evidence_only"
-    epub = corpus.get("format") == "epub"
     claim = vocabulary_claim(question, hits) if epub else None
-    if epub and not claim and hits[0]["chapter"] == "Glossary":
-        term = re.sub(r"^(?:what (?:is|are) (?:an? |the )?|define (?:an? |the )?)", "", question.strip(), flags=re.I).strip(" ?.!")
-        if term.casefold() == hits[0]["section"].casefold():
-            definition = hits[0]["excerpt"].removeprefix(hits[0]["section"]).strip()
-            if definition:
-                claim = {"text": definition, "sources": ["S1"]}
+    term = definition_term(question) if epub else None
+    if term and not claim:
+        for hit in hits:
+            excerpt = hit["excerpt"]
+            if hit["chapter"] == "Glossary" and term == hit["section"].casefold():
+                excerpt = excerpt.removeprefix(hit["section"]).strip()
+            elif not is_definition(excerpt, term):
+                continue
+            if excerpt and excerpt.endswith((".", "!", "?")):
+                claim = {"text": excerpt, "sources": [hit["id"]]}
+                break
     if claim:
         ref = claim["sources"][0]
         result["sources"] = [hit for hit in result["sources"] if hit["id"] == ref]
@@ -213,14 +279,15 @@ def ask(db, question, model=None):
     if model:
         try:
             claims = generate(model, question, hits)
-            if epub:
-                # Open-ended generation is extractive until paraphrase verification is evaluated.
-                passages = {hit["id"]: hit["context"].casefold() for hit in hits}
-                if any(not any(claim["text"].casefold() in passages[ref] for ref in claim["sources"])
+            if corpus["kind"] == "book":
+                # Only full, cited sentences may become claims from a real book.
+                passages = {hit["id"]: {s.casefold().strip() for s in re.split(r"(?<=[.!?])\s+", hit["context"])}
+                            for hit in hits}
+                if any(not all(claim["text"].casefold().strip() in passages[ref] for ref in claim["sources"])
                        or len(claim["text"].split()) > 48 for claim in claims):
                     raise ValueError("Unverified paraphrase")
         except (OSError, ValueError, KeyError, TypeError):
-            result["notice"] = "Local generation unavailable or invalid. Review the source excerpts."
+            result.setdefault("notice", "Local generation unavailable or invalid. Review the source excerpts.")
         else:
             result.update(status="answered" if claims else "insufficient_evidence", claims=claims)
     return result

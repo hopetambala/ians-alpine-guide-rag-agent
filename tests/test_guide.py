@@ -61,8 +61,26 @@ class GuideTest(unittest.TestCase):
         page[NameObject("/Contents")] = writer._add_object(stream)
         path = self.path.with_suffix(".pdf")
         writer.write(path)
-        self.assertEqual(ingest(self.db, pdf_pages(path))["skipped"], 1)
+        imported = ingest(self.db, pdf_pages(path))
+        self.assertEqual(imported["skipped"], 1)
+        self.assertEqual((imported["title"], imported["edition"], imported["format"]), ("Imported PDF", None, "pdf"))
         self.assertEqual(ask(self.db, "notebook")["sources"][0]["pdf_page"], 2)
+
+    def test_old_pdf_index_loses_assumed_identity_but_keeps_citations(self):
+        from sources import registry
+        original = ingest(self.db, [(1, "iv", "A desk notebook for observations.")])
+        with self.db:
+            self.db.execute("UPDATE corpus SET title='Mountaineering: The Freedom of the Hills', edition=10")
+        with database(self.path) as reopened:
+            corpus = status(reopened)
+            self.assertEqual(corpus, original)
+            self.assertEqual(tuple(reopened.execute("SELECT title, edition FROM corpus").fetchone()), ("Imported PDF", None))
+            result = ask(reopened, "desk notebook")
+            self.assertEqual(result["corpus"], corpus)
+            self.assertEqual((result["sources"][0]["pdf_page"], result["sources"][0]["page_label"]), (1, "iv"))
+            source = next(s for s in registry(reopened)["sources"] if s["id"] == "active-collection")
+            self.assertEqual((source["title"], source["edition"], source["format"]), ("Imported PDF", None, "pdf"))
+            self.assertEqual(source["revision"], original["revision"])
 
     def test_model_response_and_citation_validation(self):
         self.demo()
@@ -95,10 +113,26 @@ class GuideTest(unittest.TestCase):
                 Handler(Client(), ("127.0.0.1", 2000), server)
             head, _, data = output.getvalue().partition(b"\r\n\r\n")
             return int(head.split()[1]), data
-        for path in ["/", "/api/status", "/llms.txt", "/openapi.json", "/site.js", "/style.css"]:
+        for path in ["/", "/api/status", "/llms.txt", "/openapi.json", "/site.js", "/style.css",
+                     "/companion", "/course-prep", "/setup", "/readme", "/review",
+                     "/api/course-paths?goal=iag", "/api/learner", "/api/practice", "/api/areas", "/api/sources"]:
             self.assertEqual(request("GET", path)[0], 200)
         code, data = request("POST", "/api/ask", b'{"question":"pouch"}')
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(data)["sources"][0]["pdf_page"], 2)
         self.assertEqual(request("POST", "/api/ask", b"{}")[0], 400)
         self.assertEqual(request("GET", "/api/status", host="example.org")[0], 403)
+
+        self.assertEqual(request("GET", "/api/course-paths?goal=unknown")[0], 400)
+        self.assertEqual(request("GET", "/api/advisories")[0], 400)
+        self.assertEqual(request("GET", "/api/advisories?area=unknown")[0], 400)
+        with patch("alpine.briefing", return_value={"sources": []}) as fetch:
+            self.assertEqual(request("GET", "/api/advisories?area=mosquito-flat")[0], 200)
+            fetch.assert_called_once_with("mosquito-flat")
+        edit = dict(version=0, goal="wtc", action="set_goal", consent=False)
+        self.assertEqual(request("POST", "/api/learner", json.dumps(edit).encode())[0], 400)
+        edit["consent"] = True
+        code, body = request("POST", "/api/learner", json.dumps(edit).encode())
+        self.assertEqual((code, json.loads(body)["version"]), (200, 1))
+        self.assertEqual(request("POST", "/api/learner", json.dumps(edit).encode())[0], 409)
+        self.assertEqual(json.loads(request("GET", "/api/course-paths")[1])["goal"], "wtc")

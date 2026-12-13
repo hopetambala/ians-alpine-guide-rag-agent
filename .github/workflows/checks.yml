@@ -1,0 +1,35 @@
+name: Check the study guide
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r requirements-mcp.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python gift_page.py --output "${{ runner.temp }}/gift/index.html"
+  check-publishers:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the live sources and record publisher status
+        run: |
+          python3 - <<'PY'
+          from live_sources import briefing, locations
+          for area in locations():
+              result = briefing(area['id'])
+              print(result['location']['name'], result['fetched_at'])
+              for card in result['sources']:
+                  print(card['kind'], card['issuer'], card['status'], card['valid_until'], card['url'])
+          PY

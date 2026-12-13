@@ -34,23 +34,35 @@
   <div id="field-guide">
     <a class="skip-content" href="#guide-title">Skip to guide</a>
     <header class="site-head"><a href="#guide-title" class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</a>
-      <nav aria-label="Main"><a href="#path">Lessons</a><a href="#desk">Ask the tutor</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
+      <nav aria-label="Main"><a href="#agent-setup">Connect your agent</a><a href="#path">Lessons</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
     </header>
     <main class="home-main">
       <section class="guide-hero" aria-labelledby="guide-title">
-        <div class="hero-copy"><p class="eyebrow">A field guide for Ian</p>
-          <h1 id="guide-title" tabindex="-1">Your alpine<br><em>field notes.</em></h1>
-          <p>A personal tutor for <em>Mountaineering: The Freedom of the Hills.</em> Bring your questions, a length of cord, and a little curiosity.</p>
-          <div class="actions"><a class="primary" id="start-guide" href="#path">Explore your lessons <span aria-hidden="true">↓</span></a><a class="inline-link" href="#how">How it works</a></div>
+        <div class="hero-copy"><p class="eyebrow">Ian’s alpine study guide</p>
+          <h1 id="guide-title" tabindex="-1">Meet your<br><em>alpine tutor.</em></h1>
+          <p>Your gift is built around <strong><em>Mountaineering: The Freedom of the Hills</em>, 10th edition</strong>, a standard textbook for beginning mountaineers. Your private tutor searches your copy and cites the section behind each book answer.</p>
+          <div class="actions"><a class="primary" id="start-guide" href="#agent-setup">Connect your personal AI agent <span aria-hidden="true">↓</span></a><a class="inline-link" href="#lesson-cord-vocabulary">Try a lesson first</a></div>
         </div>
         <div class="hero-photo"><img src="/sierra.webp" alt="An illustrated view of sunlit granite peaks above a dark Sierra pine forest" width="1500" height="1000"></div>
+      </section>
+      <section id="agent-setup" class="agent-setup" aria-labelledby="agent-title">
+        <div class="agent-intro"><p class="eyebrow">Start in your own chat</p>
+          <h2 id="agent-title">Give this to<br> your AI agent.</h2>
+          <p>Paste the setup prompt into <strong>Claude, Codex, ChatGPT, or Cursor</strong> on the computer where you keep the book.</p>
+          <p>Local coding agents can run setup commands. In standard ChatGPT web chat, you run those commands on your computer. Connecting the tutor’s tools to web chat requires a supported workspace connection.</p>
+          <a class="inline-link" href="/setup">Read the setup guide →</a>
+        </div>
+        <div class="agent-prompt"><label for="setup-prompt">Your setup prompt</label>
+          <textarea id="setup-prompt" readonly spellcheck="false" rows="7">Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Use my own copy of Mountaineering: The Freedom of the Hills, 10th edition. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.</textarea>
+          <div class="copy-actions"><button id="copy-prompt" type="button" class="primary" hidden>Copy setup prompt</button><span id="copy-status" role="status"></span></div>
+        </div>
       </section>
       <section id="how" class="how" aria-labelledby="how-title">
         <h2 id="how-title">Inside your gift</h2>
         <div class="how-grid">
           <article><h3>The cord</h3><p>Set the cord on a table. Your first rope lesson asks you to identify its parts and try a knowledge check. A pencil sketch works, too.</p><a class="inline-link" href="#lesson-cord-vocabulary">Try the cord lesson →</a></article>
-          <article><h3>The book</h3><p>Ask about a term like <em>bight</em>. The tutor searches your copy and links its answer to the exact section, where you can see the figures in context.</p><a class="inline-link" href="#desk">Ask a book question →</a></article>
-          <article><h3>Your tutor</h3><p>Use the study desk here or connect your chat app. Choose whether to save each check. A missed concept can return as a new question next time.</p><a class="inline-link" href="/setup">Connect your chat app →</a></article>
+          <article><h3>The book</h3><p>The 10th edition covers everything from packing to snow travel. Start with a term like <em>bight</em>, then follow the tutor’s citation to its section. Open the reader to explore figures alongside the text.</p><a class="inline-link" href="https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition">Meet the book at Mountaineers Books ↗</a></article>
+          <article><h3>Your tutor</h3><p>Ask a question at the study desk or in your connected chat. Choose whether to save each check. A missed concept can return as a new question next time.</p><a class="inline-link" href="#desk">Ask a book question →</a></article>
         </div>
       </section>
 
@@ -61,8 +73,8 @@
       <div class="spread"><section id="desk"><h2>Ask the tutor</h2><p class="status" id="status" role="status">Checking the collection…</p>
         <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask the guide <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Try a question</button></div></form>
         <div id="answer" aria-live="polite"></div></section>
-        <aside id="agents"><h2>Bring your own agent</h2><p>The same readings and saved reviews can follow you into Claude, Codex, ChatGPT, or Cursor.</p>
-          <a class="resource" href="/setup">Set up your app <span aria-hidden="true">↗</span></a>
+        <aside id="agents"><h2>Your local connection</h2><p>Your connected chat can open these same readings and resume a saved review.</p>
+          <a class="resource" href="#agent-setup">Get the setup prompt <span aria-hidden="true">↑</span></a>
           <details><summary>Instructions for a local HTTP agent</summary><blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a knowledge check.</blockquote>
             <a class="resource" href="/llms.txt">Agent instructions ↗</a><a class="resource" href="/openapi.json">API schema ↗</a>
           </details>

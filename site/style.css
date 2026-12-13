@@ -172,3 +172,21 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 .invite-courses .next-stops{margin:23px 0 16px}
 @media(max-width:650px){.invite-preview{grid-template-columns:1fr;gap:16px}.invite-preview h2 br{display:none}.invite-preview h2 br:after{content:" "}}
 .lesson-divider{padding:12px 16px 6px;font-weight:650;font-size:12px;color:#495e50}
+
+.course-previews { margin: 1.25rem 0; }
+.course-previews details { border-top: 1px solid currentColor; padding: .8rem 0; }
+.course-previews summary { cursor: pointer; font-weight: 650; }
+.course-previews li { margin-block: .45rem; }
+.agent-setup{display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(26px,5vw,76px);padding-block:clamp(36px,5.6vw,74px);border-bottom:1px solid var(--line);scroll-margin-top:14px}
+.agent-intro .eyebrow{margin-bottom:10px}.agent-intro h2{font-size:clamp(37px,4.2vw,62px)}
+.agent-intro p:not(.eyebrow){max-width:53ch;margin:12px 0;font-size:16px;line-height:1.5}
+.agent-prompt{align-self:center;min-width:0;padding:clamp(17px,2.7vw,33px);border:1px solid #b9c6ad;border-radius:5px;background:#e7ecdf}
+.agent-prompt label{font-size:18px;font-family:"Hedvig Letters Serif",Georgia,serif}
+.agent-prompt textarea{color:var(--ink);font:14px/1.54 "Source Sans 3",system-ui,sans-serif;min-height:145px;background:#fffdf6;border-color:#a1b19f;overflow-wrap:anywhere}
+.copy-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.copy-actions span{font-size:14px;line-height:1.35}
+@media(max-width:650px){
+  .agent-setup{grid-template-columns:1fr;gap:20px}.agent-intro h2 br{display:none}
+  .hero-photo img{height:clamp(126px,30vw,172px)}
+  .agent-prompt textarea{min-height:170px}
+}

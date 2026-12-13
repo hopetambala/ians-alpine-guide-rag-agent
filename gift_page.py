@@ -1,7 +1,11 @@
 """Build the gift invitation as one offline-capable HTML file for print QR or email."""
 import argparse
 import base64
+from html import escape
 from pathlib import Path
+
+from course_paths import PATHS
+from curriculum import LESSONS
 
 SITE = Path(__file__).resolve().parent / "site"
 PROJECT = "https://github.com/hopetambala/ians-alpine-guide-rag-agent/blob/main"
@@ -11,7 +15,7 @@ COURSE_REVIEW = PROJECT + "/review/course-preparation.md"
 # This is the public desk preview. All copy and the sample exercise are original.
 PREVIEW = f"""
       <section id="preview" class="invite-preview" aria-labelledby="preview-title">
-        <div><p class="eyebrow">A first lesson together</p><h2 id="preview-title">Get to know<br>your practice cord.</h2>
+        <div><p class="eyebrow">A first lesson together</p><h2 id="preview-title">Get to know<br> your practice cord.</h2>
           <p>Lay your cord on a table. Find its two ends, then bring a little of the middle back alongside itself to make a U.</p>
           <p>If you haven’t got the cord handy, draw the same shape on paper.</p>
         </div>
@@ -21,13 +25,18 @@ PREVIEW = f"""
           <p>In the full tutor, ask “What is a bight?” to find it in your own copy. Open the reading, then choose whether to save your knowledge check.</p>
         </div>
       </section>
-      <section id="start" class="invite-start" aria-labelledby="start-title"><h2 id="start-title">Make the guide yours.</h2>
-        <p>On your computer, follow the setup guide to import your copy of the book and start the study desk. You can use the desk in your browser or bring it into Claude, Codex, ChatGPT, or Cursor.</p>
-        <div class="actions"><a class="primary" href="{SETUP}">Set up your guide <span aria-hidden="true">↗</span></a>
-          <a class="inline-link" href="http://127.0.0.1:8741/">Open my running local guide →</a></div>
-        <p class="status">The local guide opens on the computer where you started it. Your reading history and practice notes live there.</p>
+      <section id="start" class="invite-start" aria-labelledby="start-title"><h2 id="start-title">Open your study desk.</h2>
+        <p>Once you’ve followed the setup guide and started the desk, open it in your browser to read, ask a question, or choose a lesson.</p>
+        <div class="actions"><a class="primary" href="http://127.0.0.1:8741/">Open my running local guide <span aria-hidden="true">↗</span></a></div>
+        <p class="status">The local guide opens on the computer where you started it. Your saved checks, equipment inventory and practice notes live there. In Companion, choose a course goal or look up official weather, avalanche and access sources for a supported area.</p>
       </section>
 """
+
+def course_preview(code, name):
+    titles = {lesson["id"]: lesson["title"] for lesson in LESSONS}
+    items = "".join(f"<li>{escape(titles[key])}</li>" for key in PATHS[code])
+    return f"<details><summary>Preview the {len(PATHS[code])} {name} lessons</summary><ol>{items}</ol></details>"
+
 
 COURSES = f"""
       <section id="courses" class="invite-courses" aria-labelledby="courses-title">
@@ -36,6 +45,10 @@ COURSES = f"""
         <div class="next-stops">
           <a href="https://wildernesstravelcourse.org/the-course/"><h2>Wilderness Travel Course <span aria-hidden="true">↗</span></h2><p>Explore the Sierra Club course and its outings.</p></a>
           <a href="https://www.internationalalpineguides.com/intro-mountaineering"><h2>Intro Mountaineering <span aria-hidden="true">↗</span></h2><p>Read the International Alpine Guides course description.</p></a>
+        </div>
+        <div class="course-previews">
+          {course_preview("wtc", "WTC")}
+          {course_preview("iag", "IAG")}
         </div>
         <a class="inline-link" href="{COURSE_REVIEW}">Read the course preparation review →</a>
       </section>
@@ -57,13 +70,12 @@ def build():
         '<script defer src="/gift.js"></script>': "",
         '</body>': "<script>" + script + "</script>\n</body>",
         'src="/sierra.webp"': 'src="' + image + '"',
-        '<a href="#path">Lessons</a><a href="#desk">Ask the tutor</a><a href="/companion">Companion</a>':
-            '<a href="#preview">First lesson</a><a href="#start">Set up</a><a href="#courses">Courses</a>',
-        'href="#path">Explore your lessons': 'href="#preview">Try your first lesson',
-        'href="#lesson-cord-vocabulary"': 'href="#preview"',
+        '<a href="#path">Lessons</a><a href="/companion">Companion</a>':
+            '<a href="#preview">First lesson</a><a href="#courses">Courses</a>',
+        'href="#lesson-cord-vocabulary">Try a lesson first': 'href="#preview">Try a lesson first',
+        'href="#lesson-cord-vocabulary">Try the cord lesson': 'href="#preview">Try the cord lesson',
         'href="#desk">Ask a book question': 'href="#preview">Meet your first book question',
         'href="/setup"': 'href="' + SETUP + '"',
-        'Use the study desk here or connect your chat app.': 'Open the study desk on your computer or connect your chat app.',
     }
     for original, replacement in replacements.items():
         if page.count(original) != 1:

@@ -41,6 +41,22 @@
   }
 
   open.addEventListener("click", unwrap)
+  const prompt = document.getElementById("setup-prompt")
+  const copy = document.getElementById("copy-prompt")
+  const copyStatus = document.getElementById("copy-status")
+  copy.hidden = false
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value)
+      copyStatus.textContent = "Copied. Paste it into your chat."
+    } catch {
+      // Clipboard access varies on local files, older browsers, and restricted devices.
+      prompt.focus()
+      prompt.select()
+      prompt.setSelectionRange(0, prompt.value.length)
+      copyStatus.textContent = "Prompt selected. Use your device’s Copy command, then paste into your chat."
+    }
+  })
   skip.addEventListener("click", () => reveal(true))
   replay.addEventListener("click", () => wrap(true))
   document.addEventListener("keydown", event => {

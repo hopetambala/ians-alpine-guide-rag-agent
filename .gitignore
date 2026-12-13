@@ -8,3 +8,6 @@ data/
 *.db
 *.pdf
 *.epub
+!gift/ians-alpine-gift-card.pdf
+generated_images/
+public/

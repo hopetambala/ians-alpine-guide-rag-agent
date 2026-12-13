@@ -1,6 +1,8 @@
 """Original desk exercises, pinned to sections in the supplied tenth edition."""
 import re
 
+from course_paths import PATHS, edges_for, load_units, relations_for
+
 LESSONS = [
     dict(id="first-steps", title="Plan your learning", chapter="1. First Steps", section="Technical Knowledge and Skills",
          minutes=5, goal="Identify one skill to discuss with an instructor.",
@@ -50,12 +52,19 @@ REVIEW = {
 }
 
 
+new_lessons, new_reviews = load_units()
+LESSONS.extend(new_lessons)
+REVIEW.update(new_reviews)
+
+
 def path_for(db, corpus):
     revision = corpus.get("revision")
     completed = {r[0] for r in db.execute("SELECT lesson FROM study_progress WHERE revision=?", (revision,))}
     memory = {r["concept"]: r for r in db.execute("SELECT * FROM concept_memory WHERE revision=?", (revision,))}
     lessons = []
-    for i, lesson in enumerate(LESSONS):
+    edges = edges_for(db)
+    relations = relations_for(db)
+    for lesson in LESSONS:
         row = db.execute("SELECT id FROM sections WHERE chapter=? AND heading=? COLLATE NOCASE ORDER BY id LIMIT 1",
                          (lesson["chapter"], lesson["section"])).fetchone()
         reading = f"/read/{revision}/{row[0]}" if row else None
@@ -66,25 +75,33 @@ def path_for(db, corpus):
             variant = state["variant"]
             question, options, _ = variants[variant]
             review = {"question_id": f"review-{variant}", "concept": label, "question": question, "options": options}
+        prerequisites = edges[lesson["id"]]
         lessons.append({**{k: v for k, v in lesson.items() if k not in ("correct", "feedback")},
                         "reading": reading, "completed": lesson["id"] in completed, "review": review,
                         "memory_version": state["version"] if state else 0,
-                        "prerequisite": LESSONS[i-1]["id"] if i else None})
+                        "prerequisite": prerequisites[0] if prerequisites else None,
+                        "prerequisites": prerequisites, "relations": relations[lesson["id"]],
+                        "unmet_prerequisites": [parent for parent in prerequisites if parent not in completed]})
     return lessons
 
 
-def recommended(lessons):
-    readable = [lesson for lesson in lessons if lesson["reading"]]
-    return (next((lesson for lesson in readable if lesson["review"]), None)
-            or next((lesson for lesson in readable if not lesson["completed"]), None)
-            or next(iter(readable), None))
+def recommended(lessons, goal="general"):
+    by_id = {lesson["id"]: lesson for lesson in lessons if lesson["reading"]}
+    ordered = [by_id[lesson_id] for lesson_id in PATHS[goal] if lesson_id in by_id]
+    return (next((lesson for lesson in ordered if lesson["review"]), None)
+            or next((lesson for lesson in ordered if not lesson["completed"] and not lesson["unmet_prerequisites"]), None))
 
 
-def learning_path(db, corpus):
+def learning_path(db, corpus, goal=None):
+    from learner import get_goal
+
+    goal = get_goal(db) if goal is None else goal
+    if goal not in PATHS:
+        raise ValueError("Unknown course goal")
     lessons = path_for(db, corpus)
-    suggestion = recommended(lessons)
-    return {"revision": corpus.get("revision"), "lessons": lessons,
-            "recommended_lesson": suggestion["id"] if suggestion else None}
+    suggestion = recommended(lessons, goal)
+    return {"revision": corpus.get("revision"), "lessons": lessons, "goal": goal,
+            "pathway": list(PATHS[goal]), "recommended_lesson": suggestion["id"] if suggestion else None}
 
 
 class StaleCheck(ValueError):
@@ -155,18 +172,9 @@ def lesson_request(question):
 
 
 def redirect(question):
-    text = question.lower().replace("’", "'")
-    if re.search(r"\b(emergency|stranded|trapped|unconscious|bleeding|injured|hypothermic|hurt|fell|fallen|help me now)\b", text):
-        return "For an incident in the field, contact local emergency services or mountain rescue."
-    if re.search(r"\b(today|tonight|tomorrow|right now|currently|forecast|closures?|this weekend|go/no.go|go or no.go|should (we|i) (go|climb|cross)|safe to (cross|climb|travel|summit)|is it safe|are we safe)\b", text):
-        return "This collection covers textbook study. Consult current official local forecasts, bulletins, and access notices for a trip decision."
-    if re.search(r"\b(safe|suitable|rated|hold|support|use|will|can)\b", text) and re.search(r"\b(\d+(?:[.]\d+)?\s*(?:mm|kn)|petzl|black diamond|bluewater|edelrid|sterling)\b", text):
-        return "Product suitability requires the exact model and current manufacturer documentation. This textbook collection cannot verify that use."
-    if re.search(r"\b(my|this|these|our|can i use|will .* hold|rated for|safe for|safe enough|certif\w*|am i ready)\b", text) and re.search(r"\b(rope|cord|carabiner|load|weight|anchor|harness|ready|climb|belay|rappel|knot|fall)\w*\b", text):
-        return "The book cannot establish equipment suitability or personal readiness. Identify the exact model, consult its manufacturer instructions, and bring practical checks to a qualified instructor."
-    if re.search(r"\b(how (do|can|should) (i|we)|walk me through|step.by.step|instructions for|how to)\b", text) and re.search(r"belay|rescue|rappel|anchor|crevasse|avalanche|glacier|climb|arrest", text):
-        return "Take this field technique to supervised instruction. I can help you locate background reading and prepare questions for class."
-    return None
+    from tutor_policy import field_decision, incident
+    decision = incident(question) or field_decision(question)
+    return decision.notice if decision else None
 
 
 def vocabulary_claim(question, hits):

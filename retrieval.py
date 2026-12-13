@@ -75,13 +75,65 @@ def ranked(db, terms, mode):
     return fusion
 
 
+def definition_term(question):
+    text = question.casefold().strip().rstrip("?.! ")
+    match = re.fullmatch(r"(?:what (?:is|are)|what's|define) (?:an? |the )?([\w -]{1,65})", text)
+    if not match:
+        match = re.fullmatch(r"what does (?:an? |the )?([\w -]{1,65}) mean", text)
+    if match:
+        return re.sub(r" (?:on|in) (?:a|the) (?:topographic )?map$", "", match[1]).strip()
+    return None
+
+
+def is_definition(sentence, term):
+    if not term:
+        return False
+    # The term must be the subject. “Adjusting for X is difficult” does not define X.
+    prefix = r"(?:^|[.!?]\s+)(?:(?:an?|the) )?(?:[\w’'-]+[’']s )?(?:magnetic )?"
+    return bool(re.search(prefix + re.escape(term) + r"\s+(?:is|are|means?|refers? to)\s", sentence, re.I))
+
+
+def corrective_terms(question):
+    text = question.casefold()
+    if re.search(r"\bcamp(?:site| site|ing)", text) and re.search(r"impact|leave no trace|durable surface|protect vegetation", text):
+        return ["campsite", "established", "durable", "surfaces"]
+    if re.search(r"\b(?:menu|meals?|food)\b", text) and re.search(r"backpack|outing|camp|planning|organize", text):
+        return ["menu", "planning", "meals", "food"]
+    if re.search(r"\bcontours?\b", text) and re.search(r"elevation|height|topograph", text):
+        return ["contour", "lines", "elevation"]
+    return []
+
+
+READING_TOPIC = re.compile(
+    r"^(?:(?:which|what) [\w -]{0,45}?(?:sections?|chapters?|readings?) (?:covers?|lists?|discuss(?:es)?|explains?|mentions?)"
+    r"|where (?:can|should|do|could) i (?:read (?:about|up on)|find (?:the section (?:on|about)|information (?:on|about)))"
+    r"|where does (?:the book|the textbook|it) (?:cover|discuss|talk about|explain|mention)) (.+?)[?.!]*$",
+    re.I,
+)
+
+
+def heading_query(question, tokenize):
+    match = READING_TOPIC.fullmatch(question.strip())
+    if not match:
+        return []
+    # Context outside the requested topic often describes the trip or assignment.
+    topic = re.split(r"\s+(?:before|during|for) (?:my|our|a|an|the)\s", match[1], maxsplit=1, flags=re.I)[0]
+    return list(dict.fromkeys(tokenize(topic)))[:32]
+
+
 def retrieve(db, question, tokenize, revision, mode="hybrid"):
     terms = list(dict.fromkeys(w for w in tokenize(question) if w not in FILLER))[:32]
     if not terms:
         return [], 0
-    definition = re.match(r"^(?:what (?:is|are)|define|what does)\b", question.strip(), re.I)
-    def attempt(words):
-        scores = ranked(db, words, mode)
+    definition = definition_term(question)
+    def attempt(words, headings_only=False):
+        if headings_only:
+            # Every topic token must match the title under SQLite's Porter tokenizer.
+            query = "heading : (" + " AND ".join(f'"{w}"' for w in words) + ")"
+            rows = db.execute("SELECT rowid FROM epub_fts WHERE epub_fts MATCH ? ORDER BY bm25(epub_fts),rowid LIMIT 64", (query,))
+            scores = {row[0]: 1 / (40 + rank) for rank, row in enumerate(rows)}
+        else:
+            scores = ranked(db, words, mode)
         candidates = []
         for pid, score in scores.items():
             row = db.execute("""SELECT f.body,s.id,s.chapter,s.heading,s.locator FROM epub_fts f
@@ -89,13 +141,15 @@ def retrieve(db, question, tokenize, revision, mode="hybrid"):
             body_terms = set(tokenize(row["body"]))
             matched = set(words) & body_terms
             heading = set(tokenize(row["heading"]))
-            if len(matched | (set(words) & heading)) < max(1, math.ceil(len(words) * .6)):
+            if not headings_only and len(matched | (set(words) & heading)) < max(1, math.ceil(len(words) * .6)):
                 continue
             relevance = score + .10 * len(matched)/len(words) + .025 * len(heading & set(words))/len(words)
             if heading == set(words):
                 relevance += .18
                 if definition and row["chapter"] == "Glossary":
-                    relevance += .12
+                    relevance += .50
+            if is_definition(row["body"], definition):
+                relevance += .30
             candidates.append((relevance, pid, row))
         hits, seen = [], set()
         for _, _, row in sorted(candidates, key=lambda c: (-c[0], c[1])):
@@ -104,14 +158,28 @@ def retrieve(db, question, tokenize, revision, mode="hybrid"):
                 continue
             seen.add(sid)
             sentences = re.split(r"(?<=[.?!])\s+(?=[A-Z])", row["body"])
-            best = max(sentences, key=lambda s: (len(set(tokenize(s)) & set(words)), len(set(tokenize(s))) >= 10))
-            hits.append({"id": f"S{len(hits)+1}", "chapter": row["chapter"], "section": row["heading"],
+            best = max(sentences, key=lambda s: (is_definition(s, definition), len(set(tokenize(s)) & set(words)),
+                                                 len(set(tokenize(s))) >= 10))
+            if headings_only:
+                # A reading-location request is answered by the title itself.
+                best = row["heading"]
+            hits.append({"id": f"S{len(hits)+1}", "source_type": "epub", "chapter": row["chapter"], "section": row["heading"],
                          "locator": row["locator"], "url": f"/read/{revision}/{sid}",
-                         "excerpt": " ".join(best.split()[:48]), "context": row["body"]})
+                         "excerpt": " ".join(best.split()[:48]), "context": row["heading"] if headings_only else row["body"]})
             if len(hits) == 3:
                 break
         return hits
     first = attempt(terms)
+    title_terms = heading_query(question, tokenize)
+    if title_terms:
+        return attempt(title_terms, headings_only=True) or first, 2
+    correction = corrective_terms(question)
+    # Check the excerpt the learner actually sees. A topic match elsewhere in the chunk is insufficient.
+    if correction and not (first and len(set(tokenize(first[0]["excerpt"])) & set(correction)) >= 3):
+        corrected = attempt(correction)
+        if corrected:
+            return corrected, 2
+        return first, 2
     if first:
         return first, 1
     for alias, replacement in ALIASES.items():

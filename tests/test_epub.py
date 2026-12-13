@@ -94,6 +94,17 @@ class EpubTest(unittest.TestCase):
         self.assertEqual(result["retrieval_attempts"], 2)
         self.assertTrue(result["sources"])
 
+    def test_reading_directions_match_stemmed_titles_and_respect_redirects(self):
+        result = ask(self.db, "Which section covers map notes?")
+        self.assertEqual(result["retrieval_attempts"], 2)
+        self.assertEqual(result["sources"][0]["excerpt"], "Map notes")
+        self.assertEqual(result["sources"][0]["locator"], "book/one.xhtml#maps")
+        unrelated = ask(self.db, "Where can I read about oboes and sonatas?")
+        self.assertEqual(unrelated["sources"], [])
+        redirect = ask(self.db, "Which section explains how to rappel alone on a steep cliff?")
+        self.assertEqual(redirect["sources"], [])
+        self.assertEqual(redirect["retrieval_attempts"], 0)
+
     def test_progress_requires_consent_and_current_reading(self):
         payload = dict(lesson="cord-vocabulary", choice=2, revision=self.revision)
         self.assertFalse(check(self.db, payload)["saved"])

@@ -1,0 +1,17 @@
+:root{color-scheme:light;--paper:#f9f7f0;--ink:#173d36;--muted:#50625b;--line:#c7cbbb;--accent:#8d371c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+.mast,main{max-width:1160px;margin:auto;padding:0 clamp(18px,5vw,70px)}a{color:inherit;text-underline-offset:3px}
+.mast{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}
+.mast>a{font:bold 21px Georgia,serif;text-decoration:none}.mast nav{display:flex;gap:18px;font-size:.9rem}
+.masthead{padding:clamp(36px,6vw,76px) 0 1.3rem}.masthead p{font:clamp(17px,2.5vw,22px)/1.5 Georgia,serif;max-width:58ch}
+h1,h2,h3,.lesson-title{font-family:"Spectral",Georgia,serif;line-height:1.09;margin:0;letter-spacing:-.035em;font-weight:normal}
+h1{font-size:clamp(45px,8vw,88px)}h2{font-size:clamp(31px,4vw,48px)}h3{font-size:clamp(23px,3vw,30px)}
+#choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2.5rem}button{font:inherit;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:var(--paper);background:var(--ink)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#status{color:var(--muted)}.course-head{border-block:3px double var(--ink);padding:1.4rem 0}
+#provider{margin:0 0 .4rem;color:var(--muted)}.columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:clamp(30px,6vw,80px);padding:2rem 0 4rem}
+.path-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#progress,#goal,.reading{color:var(--muted);font-size:.9rem}
+#lessons{list-style:none;padding:0}#lessons li{border-top:1px solid var(--line);padding:1rem 0}.lesson-title{font-size:24px}
+#lessons p{margin:.35rem 0}.lesson-info{font-size:.85rem;color:var(--accent);font-weight:650}
+aside{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,34px)}aside h4{margin:1.2rem 0 .3rem}aside p{font-size:.94rem;margin:.4rem 0}.reference{font-size:.83rem;color:var(--muted)}
+@media(max-width:720px){.columns{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line);padding:1.4rem 0 0}.mast{flex-wrap:wrap;padding-block:12px}#choices{margin-bottom:1.4rem}}

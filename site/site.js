@@ -24,7 +24,7 @@ async function initialize() {
     const {corpus, model} = await response.json()
     const names = {empty: "Empty collection · Import your EPUB, PDF, or practice notebook.",
       demo: "Practice notebook · Original sample pages",
-      book: "Freedom of the Hills · 10th edition"}
+      book: "Imported PDF · Edition unverified"}
     element("status").textContent = names[corpus.kind] + (corpus.kind === "empty" ? "" :
       (model ? " · Local model enabled" : " · Evidence-only mode"))
     if (corpus.format === "epub") element("status").textContent = corpus.chapters + " chapters · 10th edition · Private EPUB"
@@ -74,7 +74,8 @@ element("ask").addEventListener("submit", async (event) => {
         continue
       }
       const location = data.corpus.kind === "demo" ? "sample page" : "PDF page"
-      append(block, "cite", source.id + " · " + data.corpus.title + " · " + location + " " + source.pdf_page)
+      const label = source.page_label && source.page_label !== String(source.pdf_page) ? " · label " + source.page_label : ""
+      append(block, "cite", source.id + " · " + data.corpus.title + " · " + location + " " + source.pdf_page + label)
     }
   } catch (error) {
     answer.textContent = "Could not complete the query. " + error.message

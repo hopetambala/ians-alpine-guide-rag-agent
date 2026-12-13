@@ -4,7 +4,8 @@ Schema: /openapi.json. Website: /. Default origin: http://127.0.0.1:8741.
 
 Read GET /api/status before discussing the source. An empty collection requires import;
 the demo is an original practice notebook. The EPUB is Mountaineering: The Freedom of
-the Hills, tenth edition. Keep the corpus revision with saved references.
+the Hills, tenth edition. An imported PDF has an unverified title and edition.
+Cite its one-based PDF page and supplied page label. Keep the corpus revision with saved references.
 
 For “what should I study?” use GET /api/lessons. Use recommended_lesson, which prioritizes a saved
 concept review. Link the reading. If lesson.review exists, use its question, options
@@ -30,3 +31,19 @@ Read /read/{revision}/{id} for context and figures; 410 means the edition/index 
 PDF and demo sources use pdf_page and page_label. Never invent a PDF page for an EPUB.
 Never reuse a source ID across questions. Refer product-specific or current conditions
 questions to the appropriate primary source. Use supervised instruction for field skills.
+
+GET /api/course-paths?goal=wtc or goal=iag for provider requirements, class-specific
+equipment rules, study prerequisites and the list of lessons. Follow official HTTPS
+provider URLs for course policy. EPUB reader links apply to textbook sources.
+For help choosing equipment practice use GET /api/practice. Read /api/learner only
+when Ian asks for his private notebook. POST /api/learner requires consent:true,
+the current version, an action and its fields. A 409 means another edit was saved.
+Reload the notebook and review the proposed change with Ian before submitting again.
+GET /api/sources identifies the active evidence and its review status.
+
+For current conditions, GET /api/areas, ask which listed point Ian means and
+use GET /api/advisories?area=<id>. Show the issuer, geographic coverage, times,
+status, official link and any unavailable sources. Distinguish an agency response
+from a link requiring a manual check. Never infer route clearance from missing alerts.
+If the tutor returns a notice, surface it even when the answer also contains a
+supported desk-study claim. An emergency redirect takes priority over a lesson.

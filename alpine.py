@@ -9,24 +9,36 @@ import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from curriculum import StaleCheck, check, learning_path
+from course_paths import course_overview
+from docs_view import document_page
 from epub import read_book
+from learner import StaleProfile, get_profile, suggest_practice, update_profile
+from live_sources import briefing, locations
+from sources import registry
 from reader import render
 from guide import tokens, DEMO, ask, database, ingest, pdf_pages, status
 
 SITE = Path(__file__).resolve().parent / "site"
-ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/site.js": ("site.js", "text/javascript"), "/llms.txt": ("llms.txt", "text/plain"),
-          "/openapi.json": ("openapi.json", "application/json")}
+ROOT = SITE.parent
+PAGES = {"/": "index.html", "/companion": "companion.html", "/course-prep": "course-prep.html"}
+DOCS = {"/setup": "setup.md", "/readme": "README.md", "/review": "review/course-preparation.md"}
+# Only files intentionally packaged in site/ can be served. Book files and learner data
+# live outside this tree and are available only through their specific reader/API routes.
+MEDIA = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
+         ".json": "application/json", ".txt": "text/plain", ".jpg": "image/jpeg",
+         ".jpeg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2"}
+ASSETS = {"/" + path.relative_to(SITE).as_posix(): (path, MEDIA[path.suffix])
+          for path in SITE.rglob("*") if path.is_file() and not path.is_symlink() and path.suffix in MEDIA}
 
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, code, data, mime="application/json"):
         body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith(("image/", "font/")) else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -51,16 +63,37 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local_request():
             return
-        path = urlsplit(self.path).path
-        if path == "/api/status":
-            with database(self.server.db_path) as db, db:
-                db.execute("BEGIN")
-                self.respond(200, {"corpus": status(db), "model": self.server.model})
-        elif path == "/api/lessons":
-            with database(self.server.db_path) as db, db:
-                db.execute("BEGIN")
-                corpus = status(db)
-                self.respond(200, learning_path(db, corpus))
+        url = urlsplit(self.path)
+        path = url.path
+        params = parse_qs(url.query)
+        if path in {"/api/status", "/api/lessons", "/api/course-paths", "/api/sources", "/api/learner", "/api/practice"}:
+            try:
+                with database(self.server.db_path) as db, db:
+                    db.execute("BEGIN")
+                    if path == "/api/status":
+                        result = {"corpus": status(db), "model": self.server.model}
+                    elif path == "/api/lessons":
+                        result = learning_path(db, status(db))
+                    elif path == "/api/course-paths":
+                        result = course_overview(db, status(db), params.get("goal", [None])[0])
+                    elif path == "/api/learner":
+                        result = get_profile(db)
+                    elif path == "/api/practice":
+                        result = suggest_practice(db)
+                    else:
+                        result = registry(db)
+                self.respond(200, result)
+            except ValueError as error:
+                self.respond(400, {"error": str(error)})
+        elif path == "/api/areas":
+            self.respond(200, {"areas": locations()})
+        elif path == "/api/advisories":
+            try:
+                self.respond(200, briefing(params.get("area", [""])[0]))
+            except ValueError as error:
+                self.respond(400, {"error": str(error)})
+        elif path in DOCS:
+            self.respond(200, document_page(ROOT / DOCS[path]), "text/html")
         elif match := re.fullmatch(r"/(read|figure)/([0-9a-f]{16})/([0-9]{1,9})", path):
             kind, revision, identifier = match.groups()
             with database(self.server.db_path) as db, db:
@@ -78,16 +111,16 @@ class Handler(BaseHTTPRequestHandler):
                     self.respond(404, {"error": "Unknown source location"})
                 else:
                     self.respond(200, content, mime)
-        elif path in ASSETS:
-            name, mime = ASSETS[path]
-            self.respond(200, (SITE / name).read_bytes(), mime)
+        elif path in PAGES or path in ASSETS:
+            asset, mime = ASSETS["/" + PAGES[path] if path in PAGES else path]
+            self.respond(200, asset.read_bytes(), mime)
         else:
             self.respond(404, {"error": "Unknown path"})
 
     def do_POST(self):
         if not self.local_request():
             return
-        if self.path not in ("/api/ask", "/api/check"):
+        if self.path not in ("/api/ask", "/api/check", "/api/learner"):
             self.respond(404, {"error": "Unknown path"})
             return
         if self.headers.get_content_type() != "application/json":
@@ -102,9 +135,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("Expected a JSON object")
             with database(self.server.db_path) as db:
-                result = (check(db, payload) if self.path == "/api/check" else
-                          ask(db, payload.get("question"), self.server.model))
-        except StaleCheck as e:
+                if self.path == "/api/check":
+                    result = check(db, payload)
+                elif self.path == "/api/learner":
+                    result = update_profile(db, payload)
+                else:
+                    result = ask(db, payload.get("question"), self.server.model)
+        except (StaleCheck, StaleProfile) as e:
             self.respond(409, {"error": str(e)})
             return
         except ValueError as e:
@@ -121,6 +158,13 @@ def main():
     load = commands.add_parser("ingest", help="Replace active index with your 10th-edition EPUB or searchable PDF")
     load.add_argument("book", type=Path)
     commands.add_parser("status")
+    commands.add_parser("sources", help="Show source provenance and review status")
+    commands.add_parser("areas", help="List supported official briefing areas")
+    advisory = commands.add_parser("advisories", help="Look up official sources for an area")
+    advisory.add_argument("area")
+    commands.add_parser("practice", help="Suggest desk practice from confirmed gear and goals")
+    course = commands.add_parser("course-paths", help="Explore the course pathway and its prerequisites")
+    course.add_argument("--goal", choices=["wtc", "iag", "general"])
     query = commands.add_parser("ask")
     query.add_argument("question")
     serve = commands.add_parser("serve")
@@ -133,8 +177,18 @@ def main():
             print(f"Ian’s Alpine Guide at http://127.0.0.1:{server.server_port}", flush=True)
             server.serve_forever()
         return
+    if args.command in ("areas", "advisories"):
+        result = locations() if args.command == "areas" else briefing(args.area)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
     with database(args.db) as db:
-        if args.command == "demo":
+        if args.command == "sources":
+            result = registry(db)
+        elif args.command == "practice":
+            result = suggest_practice(db)
+        elif args.command == "course-paths":
+            result = course_overview(db, status(db), args.goal)
+        elif args.command == "demo":
             result = ingest(db, ((i, str(i), page) for i, page in enumerate(DEMO, 1)), demo=True)
         elif args.command == "ingest":
             if args.book.is_dir() or args.book.suffix.lower() == ".epub":

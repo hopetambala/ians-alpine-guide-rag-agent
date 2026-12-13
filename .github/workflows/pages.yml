@@ -20,6 +20,10 @@ jobs:
         run: |
           mkdir -p public
           python3 gift_page.py --output public/index.html
+          cp AGENTS.md public/llms.txt
+          cp gift/ians-alpine-gift-card.pdf public/gift-card.pdf
+          repo="https://github.com/$GITHUB_REPOSITORY/blob/main"
+          sed -E "s@\]\((README\.md|docs/[^)]+)\)@]($repo/\1)@g" setup.md > public/setup.md
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
