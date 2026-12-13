@@ -7,6 +7,15 @@ function append(parent, tag, text) {
   parent.append(node)
   return node
 }
+function citation(parent, label, url) {
+  const reading = /^\/read\/[a-f0-9]{16}\/[1-9][0-9]*$/.test(url)
+  let provider = false
+  try { provider = new URL(url).protocol === "https:" } catch { /* A book reading is local. */ }
+  if (!reading && !provider) return append(parent, "span", label)
+  const link = append(parent, "a", label)
+  Object.assign(link, {href:url, target:"_blank", rel:"noopener"})
+  return link
+}
 let example = "What is a bight?"
 async function initialize() {
   try {
@@ -49,15 +58,19 @@ element("ask").addEventListener("submit", async (event) => {
       go.onclick = () => { if (course) openFromHash(go.hash) }
     }
     if (data.notice) append(answer, "p", data.notice)
+    if (data.redirect_url === "/companion") {
+      append(answer, "a", "Check official sources in your companion →").href = "/companion"
+    }
+    if (data.practice) {
+      append(answer, "p", data.practice.prompt)
+      append(answer, "p", data.practice.basis).className = "lesson-meta"
+    }
     if (!data.notice && data.status === "insufficient_evidence") append(answer, "p", "Try a narrower question using terms from the text.")
     for (const claim of data.claims) append(answer, "p", claim.text + " [" + claim.sources.join(", ") + "]")
     for (const source of data.sources) {
-      const block = append(answer, "blockquote", source.excerpt)
+      const block = append(answer, "blockquote", source.source_type === "provider" && data.claims.length ? "" : source.excerpt)
       if (source.url) {
-        const link = append(append(block, "cite", ""), "a", source.id + " · " + source.chapter + " · " + source.section)
-        link.href = source.url
-        link.target = "_blank"
-        link.rel = "noopener"
+        citation(append(block, "cite", ""), [source.id, source.chapter, source.section].filter(Boolean).join(" · "), source.url)
         continue
       }
       const location = data.corpus.kind === "demo" ? "sample page" : "PDF page"
@@ -82,7 +95,13 @@ function showLesson(id) {
   element("lessons").replaceChildren()
   const completed = course.lessons.filter(item => item.completed).length
   element("progress").textContent = completed + " of " + course.lessons.length + " lessons completed"
-  for (const [index, item] of course.lessons.entries()) {
+  const pathway = new Set(course.pathway)
+  const ordered = [...pathway].map(key => course.lessons.find(item => item.id === key)).filter(Boolean)
+  ordered.push(...course.lessons.filter(item => !pathway.has(item.id)))
+  for (const [index, item] of ordered.entries()) {
+    if (index === pathway.size && pathway.size && pathway.size < ordered.length) {
+      append(element("lessons"), "span", "More lessons").className = "lesson-divider"
+    }
     const tab = append(element("lessons"), "button", (index + 1) + ". " + item.title + (item.completed ? " ✓" : ""))
     tab.setAttribute("aria-current", String(id === item.id))
     tab.onclick = () => { showLesson(item.id); panel.querySelector("h3").focus() }
@@ -91,6 +110,13 @@ function showLesson(id) {
   append(panel, "p", lesson.minutes + " min · " + lesson.chapter).className = "lesson-meta"
   append(panel, "h3", lesson.title).tabIndex = -1
   append(panel, "p", lesson.goal)
+  if (lesson.sources?.length) {
+    append(panel, "h4", "From the course provider")
+    for (const source of lesson.sources) {
+      const note = append(panel, "p", source.text + " ")
+      citation(note, source.source + " ↗", source.url)
+    }
+  }
   if (!lesson.reading) {
     append(panel, "p", "Import the tenth-edition EPUB to open this reading and its knowledge check.")
     return

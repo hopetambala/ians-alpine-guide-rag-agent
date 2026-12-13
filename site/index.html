@@ -1,15 +1,81 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#173c36">
-<title>Ian’s Alpine Guide</title><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head>
-<body><header><a href="/" class="brand">Ian’s Alpine Guide</a><nav aria-label="Main"><a href="#path">Lessons</a><a href="#desk">Study desk</a><a href="#agents">Agent setup</a></nav></header>
-<main><div class="hero"><h1>Ian’s alpine field notes<span>.</span></h1><p>A personal course through <em>Mountaineering: The Freedom of the Hills.</em> Start with a short reading, explore a question, and take what you learn to class.</p></div>
-<section id="path"><div class="section-head"><h2>Your learning path</h2><span id="progress" role="status"></span></div>
-<div class="course"><nav id="lessons" aria-label="Choose a lesson"></nav><article class="lesson" id="lesson"><p>Loading lessons…</p></article></div></section>
-<div class="spread"><section id="desk"><h2>Study desk</h2><p class="status" id="status" role="status">Checking the collection…</p>
-<form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask the guide ↗</button><button type="button" class="text-button" id="example" hidden>Try a question</button></div></form>
-<div id="answer" aria-live="polite"></div></section>
-<aside id="agents"><h2>Connect your agent</h2><p>Start the guide on the same computer as your agent. Give your agent this instruction.</p>
-<blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a knowledge check.</blockquote>
-<a class="resource" href="/llms.txt">Agent instructions ↗</a><a class="resource" href="/openapi.json">API schema ↗</a></aside></div>
-</main><footer>For off-mountain study. Take practical skills to a qualified instructor.</footer></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e5">
+  <title>Ian’s Alpine Guide · A Christmas gift</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/gift.js"></script>
+  <script defer src="/site.js"></script>
+</head>
+<body class="gift-home">
+  <section id="gift-screen" class="gift-screen" aria-labelledby="gift-title" hidden>
+    <div class="gift-bar"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</span><button class="quiet" id="skip-gift" type="button">Skip opening <span aria-hidden="true">↗</span></button></div>
+    <div class="gift-layout">
+      <div class="gift-copy">
+        <p class="eyebrow">A Christmas gift from Hope</p>
+        <h1 id="gift-title" tabindex="-1">Merry Christmas,<br><em>Ian.</em></h1>
+        <p>I made you something for the mountains. There’s a little cord to practice with, a book to explore, and a guide you can keep asking questions.</p>
+        <button type="button" id="unwrap-gift" class="primary">Unwrap your gift <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="parcel-scene" aria-hidden="true">
+        <div class="parcel">
+          <div class="gift-book"><span>Ian’s<br><em>Alpine Guide</em></span></div>
+          <div class="wrapper wrap-left"></div><div class="wrapper wrap-right"></div>
+          <div class="band band-down"></div><div class="band band-across"></div>
+          <div class="bow"><b></b><b></b><i></i></div>
+          <div class="gift-tag"><small>For</small><em>Ian</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="field-guide">
+    <a class="skip-content" href="#guide-title">Skip to guide</a>
+    <header class="site-head"><a href="#guide-title" class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</a>
+      <nav aria-label="Main"><a href="#path">Lessons</a><a href="#desk">Ask the tutor</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
+    </header>
+    <main class="home-main">
+      <section class="guide-hero" aria-labelledby="guide-title">
+        <div class="hero-copy"><p class="eyebrow">A field guide for Ian</p>
+          <h1 id="guide-title" tabindex="-1">Your alpine<br><em>field notes.</em></h1>
+          <p>A personal tutor for <em>Mountaineering: The Freedom of the Hills.</em> Bring your questions, a length of cord, and a little curiosity.</p>
+          <div class="actions"><a class="primary" id="start-guide" href="#path">Explore your lessons <span aria-hidden="true">↓</span></a><a class="inline-link" href="#how">How it works</a></div>
+        </div>
+        <div class="hero-photo"><img src="/sierra.webp" alt="An illustrated view of sunlit granite peaks above a dark Sierra pine forest" width="1500" height="1000"></div>
+      </section>
+      <section id="how" class="how" aria-labelledby="how-title">
+        <h2 id="how-title">Inside your gift</h2>
+        <div class="how-grid">
+          <article><h3>The cord</h3><p>Set the cord on a table. Your first rope lesson asks you to identify its parts and try a knowledge check. A pencil sketch works, too.</p><a class="inline-link" href="#lesson-cord-vocabulary">Try the cord lesson →</a></article>
+          <article><h3>The book</h3><p>Ask about a term like <em>bight</em>. The tutor searches your copy and links its answer to the exact section, where you can see the figures in context.</p><a class="inline-link" href="#desk">Ask a book question →</a></article>
+          <article><h3>Your tutor</h3><p>Use the study desk here or connect your chat app. Choose whether to save each check. A missed concept can return as a new question next time.</p><a class="inline-link" href="/setup">Connect your chat app →</a></article>
+        </div>
+      </section>
+
+      <!-- interactive-desk:begin -->
+      <section id="path" class="home-section"><div class="section-head"><h2>Your learning path</h2><span id="progress" role="status"></span></div>
+        <div class="course"><nav id="lessons" aria-label="Choose a lesson"></nav><article class="lesson" id="lesson"><p>Loading lessons…</p></article></div>
+      </section>
+      <div class="spread"><section id="desk"><h2>Ask the tutor</h2><p class="status" id="status" role="status">Checking the collection…</p>
+        <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask the guide <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Try a question</button></div></form>
+        <div id="answer" aria-live="polite"></div></section>
+        <aside id="agents"><h2>Bring your own agent</h2><p>The same readings and saved reviews can follow you into Claude, Codex, ChatGPT, or Cursor.</p>
+          <a class="resource" href="/setup">Set up your app <span aria-hidden="true">↗</span></a>
+          <details><summary>Instructions for a local HTTP agent</summary><blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a knowledge check.</blockquote>
+            <a class="resource" href="/llms.txt">Agent instructions ↗</a><a class="resource" href="/openapi.json">API schema ↗</a>
+          </details>
+        </aside>
+      </div>
+      <!-- interactive-desk:end -->
+
+      <section class="next-stops" aria-label="Prepare for class">
+        <a href="/course-prep"><h2>Prepare for class <span aria-hidden="true">↗</span></h2><p>See how home study connects to the Wilderness Travel Course and International Alpine Guides.</p></a>
+        <a href="/companion"><h2>Your companion <span aria-hidden="true">↗</span></h2><p>Keep your gear inventory, practice notes, goals, and official trip sources together.</p></a>
+      </section>
+    </main>
+    <footer class="site-foot"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Ian’s Alpine Guide</span><span>For off-mountain study. Take practical skills to a qualified instructor.</span></footer>
+  </div>
+</body>
+</html>
