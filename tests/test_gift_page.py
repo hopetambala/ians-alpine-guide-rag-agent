@@ -28,7 +28,12 @@ class GiftInvitationTests(unittest.TestCase):
             self.assertIn("Save it on the computer", hero)
             self.assertIn("file’s local path", hero)
             self.assertIn("download the EPUB from my printed gift card. Ask me for its local file path", handoff)
-            self.assertEqual(sum(tag == "button" and "data-download-book" in attrs for tag, attrs in nodes), 2)
+            book = page.split('<article id="your-book">', 1)[1].split("</article>", 1)[0]
+            self.assertIn("Your gift includes the complete EPUB", book)
+            self.assertIn("Open the file Hope gave you", book)
+            self.assertIn("data-download-book", book)
+            self.assertIn("data-card-instructions", book)
+            self.assertNotIn("mountaineers.org", book)
             self.assertIn('name="referrer" content="no-referrer"', hero)
             self.assertNotIn("#book=", page)
             self.assertFalse(any(tag == "input" and attrs.get("type") == "file" for tag, attrs in nodes))

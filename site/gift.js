@@ -25,9 +25,9 @@
     const validKey = values.length === 1 && values[0].length === 43 && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(values[0])
     bookKey = validKey ? values[0] : undefined
     document.querySelectorAll("[data-card-unlocked], [data-download-book]").forEach(node => { node.hidden = !validKey })
-    const instructions = document.querySelector("[data-card-instructions]")
-    instructions.hidden = validKey
-    if (!validKey) instructions.textContent = "Scan your personal printed gift card again to open the EPUB download. Save the book on your study computer."
+    const instructions = document.querySelectorAll("[data-card-instructions]")
+    instructions.forEach(node => { node.hidden = validKey })
+    if (!validKey) instructions[0].textContent = "Scan your personal printed gift card again to open the EPUB download. Save the book on your study computer."
     downloadStatuses.forEach(status => { status.textContent = "" })
     return true
   }
