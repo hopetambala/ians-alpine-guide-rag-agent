@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from curriculum import StaleCheck, check, path_for, recommended
+from curriculum import StaleCheck, check, learning_path
 from epub import read_book
 from reader import render
 from guide import tokens, DEMO, ask, database, ingest, pdf_pages, status
@@ -60,10 +60,7 @@ class Handler(BaseHTTPRequestHandler):
             with database(self.server.db_path) as db, db:
                 db.execute("BEGIN")
                 corpus = status(db)
-                lessons = path_for(db, corpus)
-                suggestion = recommended(lessons)
-                self.respond(200, {"revision": corpus.get("revision"), "lessons": lessons,
-                                   "recommended_lesson": suggestion["id"] if suggestion else None})
+                self.respond(200, learning_path(db, corpus))
         elif match := re.fullmatch(r"/(read|figure)/([0-9a-f]{16})/([0-9]{1,9})", path):
             kind, revision, identifier = match.groups()
             with database(self.server.db_path) as db, db:

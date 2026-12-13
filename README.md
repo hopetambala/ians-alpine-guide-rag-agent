@@ -4,7 +4,7 @@ Ian, start with a question like **“What should I practice with my accessory co
 
 The course currently has **three guided lessons**. The study desk searches **all 28 chapters**, the ratings appendix, and the glossary. Both run on your own computer.
 
-[Open the guide](#open-the-guide) · [Walk through a lesson](#walk-through-a-lesson) · [Connect an agent](#connect-an-agent) · [Find your way around the code](#find-your-way-around-the-code)
+[Open the guide](#open-the-guide) · [Walk through a lesson](#walk-through-a-lesson) · [Connect Claude, Codex, ChatGPT, or Cursor](setup.md) · [Find your way around the code](#find-your-way-around-the-code)
 
 ## Open the guide
 
@@ -51,11 +51,9 @@ You can also ask questions from the terminal with `python3 alpine.py ask "What i
 
 ## Connect an agent
 
-Start the website, then give an agent running on the same computer this instruction:
+Use the same tutor from Claude Desktop, Claude Code, local Codex chat, Cursor, or a ChatGPT workspace with a secure tunnel. The setup guide includes copyable configuration, a first conversation to try, and a connection test. [Choose your app in setup.md](setup.md)
 
-> Read http://127.0.0.1:8741/llms.txt. Help me study the recommended lesson. Link me to the book section you used, and ask before saving a quiz result or remembering a concept I missed.
-
-An agent running in the cloud needs a separately configured connection to reach this local service. Any excerpts you send to that agent are shared with its provider. [Agent instructions](site/llms.txt) · [API reference](site/openapi.json)
+Agents that already use the local HTTP service can continue using its [instructions](site/llms.txt) and [API reference](site/openapi.json).
 
 ## Find your way around the code
 

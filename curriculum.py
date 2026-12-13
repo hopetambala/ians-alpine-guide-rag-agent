@@ -80,6 +80,13 @@ def recommended(lessons):
             or next(iter(readable), None))
 
 
+def learning_path(db, corpus):
+    lessons = path_for(db, corpus)
+    suggestion = recommended(lessons)
+    return {"revision": corpus.get("revision"), "lessons": lessons,
+            "recommended_lesson": suggestion["id"] if suggestion else None}
+
+
 class StaleCheck(ValueError):
     pass
 
