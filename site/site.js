@@ -43,7 +43,7 @@ element("ask").addEventListener("submit", async (event) => {
     answer.replaceChildren()
     append(answer, "h3", headings[data.status])
     if (data.lesson) {
-      append(answer, "p", data.lesson.goal)
+      append(answer, "p", data.lesson.review ? "Review " + data.lesson.review.concept.toLowerCase() + " with a new question." : data.lesson.goal)
       const go = append(answer, "a", data.lesson.title + " →")
       go.href = "#lesson-" + data.lesson.id
       go.onclick = () => { if (course) openFromHash(go.hash) }
@@ -81,7 +81,7 @@ function showLesson(id) {
   const lesson = course.lessons.find(item => item.id === id)
   element("lessons").replaceChildren()
   const completed = course.lessons.filter(item => item.completed).length
-  element("progress").textContent = completed + " of " + course.lessons.length + " checks saved"
+  element("progress").textContent = completed + " of " + course.lessons.length + " lessons completed"
   for (const [index, item] of course.lessons.entries()) {
     const tab = append(element("lessons"), "button", (index + 1) + ". " + item.title + (item.completed ? " ✓" : ""))
     tab.setAttribute("aria-current", String(id === item.id))
@@ -95,7 +95,9 @@ function showLesson(id) {
     append(panel, "p", "Import the tenth-edition EPUB to open this reading and its knowledge check.")
     return
   }
-  const reading = append(panel, "a", "Read “" + lesson.section + "” ↗")
+  const quiz = lesson.review || lesson
+  if (lesson.review) append(panel, "p", "You saved this concept for review. Reread the section, then try a different question about " + quiz.concept.toLowerCase() + ".")
+  const reading = append(panel, "a", (lesson.review ? "Reopen “" : "Read “") + lesson.section + "” ↗")
   reading.href = lesson.reading
   reading.target = "_blank"
   reading.rel = "noopener"
@@ -110,8 +112,8 @@ function showLesson(id) {
   }
   const form = append(panel, "form", "")
   const group = append(form, "fieldset", "")
-  append(group, "legend", lesson.question)
-  for (const [index, option] of lesson.options.entries()) {
+  append(group, "legend", quiz.question)
+  for (const [index, option] of quiz.options.entries()) {
     const label = append(group, "label", "")
     const radio = append(label, "input", "")
     Object.assign(radio, {type:"radio", name:"choice", value:String(index), required:true})
@@ -121,7 +123,7 @@ function showLesson(id) {
   consent.className = "consent"
   const save = append(consent, "input", "")
   save.type = "checkbox"
-  consent.append("Save this knowledge check on this computer")
+  consent.append("Save this result on this computer and revisit concepts I miss")
   const submit = append(form, "button", "Check my answer")
   const feedback = append(form, "p", "")
   feedback.setAttribute("role", "status")
@@ -131,15 +133,24 @@ function showLesson(id) {
     submit.disabled = true
     try {
       const response = await fetch("/api/check", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({lesson:id, choice:Number(new FormData(form).get("choice")), save:save.checked, revision:course.revision})})
+        body:JSON.stringify({lesson:id, choice:Number(new FormData(form).get("choice")), save:save.checked,
+          remember_miss:save.checked, question_id:quiz.question_id || "initial",
+          memory_version:lesson.memory_version, revision:course.revision})})
       const data = await response.json()
       if (!response.ok) throw Error(data.error || "Could not check the answer")
       if (data.saved) {
-        lesson.completed = true
+        course.lessons[course.lessons.findIndex(item => item.id === id)] = data.lesson
         if (active === id) {
           showLesson(id)
           const updated = panel.querySelector(".feedback")
-          updated.textContent = data.feedback + " Knowledge check saved."
+          const outcome = !data.correct ? " A follow-up question is saved for review."
+            : lesson.review ? " Review completed." : " Knowledge check saved."
+          updated.textContent = data.feedback + outcome
+          if (!data.correct) {
+            updated.append(" ")
+            const revisit = append(updated, "a", "Reopen the reading ↗")
+            Object.assign(revisit, {href:data.lesson.reading, target:"_blank", rel:"noopener"})
+          }
           updated.tabIndex = -1
           updated.focus()
           return
@@ -168,7 +179,7 @@ async function loadPath() {
     const response = await fetch("/api/lessons")
     if (!response.ok) throw Error()
     course = await response.json()
-    if (!openFromHash(location.hash)) showLesson((course.lessons.find(item => !item.completed) || course.lessons[0]).id)
+    if (!openFromHash(location.hash)) showLesson(course.recommended_lesson || course.lessons[0].id)
   } catch {
     panel.textContent = "The learning path could not be loaded. Reload to try again."
   }

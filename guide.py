@@ -10,7 +10,7 @@ import urllib.request
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from curriculum import lesson_request, path_for, redirect, vocabulary_claim
+from curriculum import lesson_request, path_for, recommended, redirect, vocabulary_claim
 from epub import schema, clear
 from retrieval import retrieve
 
@@ -42,6 +42,9 @@ def database(path):
                 terms, body UNINDEXED, page UNINDEXED, label UNINDEXED, tokenize='porter unicode61')""")
             schema(db)
             db.execute("CREATE TABLE IF NOT EXISTS study_progress (revision TEXT, lesson TEXT, PRIMARY KEY(revision,lesson))")
+            db.execute("""CREATE TABLE IF NOT EXISTS concept_memory (
+                revision TEXT NOT NULL, concept TEXT NOT NULL, variant INTEGER, version INTEGER NOT NULL,
+                PRIMARY KEY(revision,concept))""")
         yield db
 
 
@@ -167,7 +170,7 @@ def ask(db, question, model=None):
         if route:
             lessons = [l for l in path_for(db, corpus) if l["reading"]]
             if route == "next":
-                lesson = next((l for l in lessons if not l["completed"]), next(iter(lessons), None))
+                lesson = recommended(lessons)
             else:
                 lesson = next((l for l in lessons if l["id"] == route), None)
             if lesson:

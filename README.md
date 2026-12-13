@@ -13,7 +13,7 @@ python3 alpine.py serve
 
 Open [Ian’s study desk](http://127.0.0.1:8741). An existing import survives a restart. The bookstore file, figures, search database and learner records stay local and are excluded from Git. Import a copy you have permission to use. The repository contains the software and original exercises. Distribution rights for the textbook have not been established.
 
-Start with **Plan your learning** or select **Get to know your practice cord**. Open the assigned reading, try the desk exercise, and check your answer. Select the save checkbox to record a successful knowledge check on this computer. The next visit opens the first unfinished lesson. Quiz results record study progress. A qualified instructor must review the technical curriculum before instructional release.
+Start with **Plan your learning** or select **Get to know your practice cord**. Open the assigned reading, try the desk exercise, and check your answer. Select the save checkbox to remember this result on this computer. A missed concept takes priority on the next visit, with a link back to the reading and a different question. A correct saved follow-up clears the review. With the box unchecked, the guide grades your answer privately for that attempt and leaves your saved progress alone. Quiz results record study progress. A qualified instructor must review the technical curriculum before instructional release.
 
 ## Use the tutor
 

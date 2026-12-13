@@ -109,6 +109,64 @@ class EpubTest(unittest.TestCase):
         ingest(self.db, [(1, "1", "sample")], demo=True)
         self.assertFalse(any(l["reading"] for l in path_for(self.db, status(self.db))))
 
+    def test_missed_concept_survives_reload_and_resolves_after_new_check(self):
+        # Another readable lesson earlier in the path makes the priority observable.
+        with self.db:
+            self.db.execute("INSERT INTO sections(chapter,heading) VALUES (?,?)",
+                            ("1. First Steps", "Technical Knowledge and Skills"))
+        def course():
+            return json.loads(self.request("/api/lessons")[1])
+
+        self.assertEqual(course()["recommended_lesson"], "first-steps")
+        original = course()["lessons"][1]
+        payload = dict(lesson=original["id"], revision=self.revision, choice=0,
+                       save=True, remember_miss=True, memory_version=0)
+        code, body = self.request("/api/check", payload)
+        self.assertEqual(code, 200)
+        self.assertTrue(json.loads(body)["saved"])
+        self.assertFalse(json.loads(body)["lesson"]["completed"])
+        self.assertEqual(self.request("/api/check", payload)[0], 409)
+        later = course()
+        self.assertEqual(later["recommended_lesson"], original["id"])
+        lesson = later["lessons"][1]
+        review = lesson["review"]
+        self.assertNotEqual(review["question"], original["question"])
+        self.assertEqual(lesson["reading"], original["reading"])
+        self.assertEqual(ask(self.db, "What should I review next?")["lesson"], lesson)
+        followup = dict(payload, question_id=review["question_id"], memory_version=lesson["memory_version"], choice=0)
+        self.assertFalse(check(self.db, dict(followup, save=False))["saved"])
+        self.assertEqual(course()["lessons"][1]["review"], review)
+        result = check(self.db, followup)
+        self.assertTrue(result["correct"])
+        self.assertIsNone(result["lesson"]["review"])
+        self.assertTrue(result["lesson"]["completed"])
+        self.assertEqual(course()["recommended_lesson"], "first-steps")
+        self.assertEqual(self.request("/api/check", payload)[0], 409)
+        self.assertEqual(self.request("/api/check", followup)[0], 409)
+
+    def test_private_misses_legacy_completion_and_revision_isolation(self):
+        payload = dict(lesson="cord-vocabulary", revision=self.revision, choice=0)
+        for flags in ({}, {"save": True}, {"remember_miss": True, "memory_version": 0}):
+            self.assertFalse(check(self.db, dict(payload, **flags))["saved"])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM concept_memory").fetchone()[0], 0)
+        with self.assertRaises(ValueError):
+            check(self.db, dict(payload, save=True, remember_miss=True))
+        check(self.db, dict(payload, save=True, remember_miss=True, memory_version=0))
+        legacy = check(self.db, dict(payload, choice=2, save=True))["lesson"]
+        self.assertTrue(legacy["completed"])
+        self.assertIsNotNone(legacy["review"])
+        miss_again = check(self.db, dict(payload, save=True, remember_miss=True, choice=1,
+                                         memory_version=legacy["memory_version"], question_id=legacy["review"]["question_id"]))
+        self.assertFalse(miss_again["correct"])
+        self.assertNotEqual(miss_again["lesson"]["review"]["question"], legacy["review"]["question"])
+        file = self.source / "book/one.xhtml"
+        file.write_text(file.read_text().replace("paper map", "printed map"))
+        read_book(self.db, self.source, tokens)
+        revised = path_for(self.db, status(self.db))[1]
+        self.assertIsNone(revised["review"])
+        self.assertFalse(revised["completed"])
+        self.assertEqual(revised["memory_version"], 0)
+
     def request(self, path, payload=None):
         body = json.dumps(payload).encode() if payload is not None else b""
         method = "POST" if body else "GET"

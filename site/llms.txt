@@ -6,12 +6,19 @@ Read GET /api/status before discussing the source. An empty collection requires 
 the demo is an original practice notebook. The EPUB is Mountaineering: The Freedom of
 the Hills, tenth edition. Keep the corpus revision with saved references.
 
-For “what should I study?” use GET /api/lessons. Suggest the first unfinished lesson,
-honor the recommended prerequisite, link its reading, and use its activity and quiz.
-A null reading means the source is unavailable. Use a sketch if Ian hasn't confirmed
-that he has cord. Ask for his quiz choice. POST /api/check with lesson, choice (zero-based),
-revision, and save. Use save:false unless Ian explicitly requests local progress storage.
-A saved correct answer records a knowledge check only. It does not certify field skills.
+For “what should I study?” use GET /api/lessons. Use recommended_lesson, which prioritizes a saved
+concept review. Link the reading. If lesson.review exists, use its question, options
+and question_id. Otherwise use the lesson question and options with question_id
+"initial". A null reading means the source is unavailable. Use a sketch if Ian
+hasn't confirmed that he has cord. Ask for his quiz choice before grading.
+
+POST /api/check with lesson, choice (zero-based), revision, question_id and the
+lesson's memory_version. Default save and remember_miss to false. With Ian's explicit
+permission to remember missed concepts locally, send save:true and remember_miss:true.
+With permission only for completion, send save:true and remember_miss:false. Use the
+returned lesson for the next check. On HTTP 409, fetch lessons again and present
+the current question before submitting a new choice. A correct saved follow-up
+resolves that review. Quiz progress records study, not field competence.
 
 For a textbook question send POST /api/ask with {"question":"What is a bight?"}.
 A lesson result recommends a curriculum activity and its reading. An answered result contains claims, each citing IDs from this response. For an

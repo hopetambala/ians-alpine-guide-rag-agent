@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from curriculum import check, path_for
+from curriculum import StaleCheck, check, path_for, recommended
 from epub import read_book
 from reader import render
 from guide import tokens, DEMO, ask, database, ingest, pdf_pages, status
@@ -60,7 +60,10 @@ class Handler(BaseHTTPRequestHandler):
             with database(self.server.db_path) as db, db:
                 db.execute("BEGIN")
                 corpus = status(db)
-                self.respond(200, {"revision": corpus.get("revision"), "lessons": path_for(db, corpus)})
+                lessons = path_for(db, corpus)
+                suggestion = recommended(lessons)
+                self.respond(200, {"revision": corpus.get("revision"), "lessons": lessons,
+                                   "recommended_lesson": suggestion["id"] if suggestion else None})
         elif match := re.fullmatch(r"/(read|figure)/([0-9a-f]{16})/([0-9]{1,9})", path):
             kind, revision, identifier = match.groups()
             with database(self.server.db_path) as db, db:
@@ -104,6 +107,9 @@ class Handler(BaseHTTPRequestHandler):
             with database(self.server.db_path) as db:
                 result = (check(db, payload) if self.path == "/api/check" else
                           ask(db, payload.get("question"), self.server.model))
+        except StaleCheck as e:
+            self.respond(409, {"error": str(e)})
+            return
         except ValueError as e:
             self.respond(400, {"error": str(e)})
             return
