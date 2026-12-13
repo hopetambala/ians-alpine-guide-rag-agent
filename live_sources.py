@@ -200,6 +200,17 @@ def _avalanche(card, area, now, fetch):
     return [_dated(card, start, start, end, now, summary)]
 
 
+def _road_location(location, side):
+    for field in ("LocationName", "FreeFormDescription"):
+        value = location.get(side + field)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    postmile = location.get(side + "Postmile")
+    if postmile:
+        return f"postmile {location.get(side + 'PostmilePrefix') or ''}{postmile}"
+    return f"an unspecified {side} point"
+
+
 def _closures(card, area, now, fetch):
     url = f"https://cwwp2.dot.ca.gov/data/d{area.district}/lcs/lcsStatusD{area.district:02}.json"
     records = fetch(url)["data"]
@@ -227,9 +238,11 @@ def _closures(card, area, now, fetch):
         if not start <= now < end:
             continue
         label = _text(closure["typeOfClosure"])
-        segment = _text(begin["beginLocationName"]) + " to " + _text(lcs["location"]["end"]["endLocationName"])
-        cards.append(_dated(card, updated, start, end, now,
-                            f"Scheduled {label.lower()} closure on {area.route}, {segment}. Check Caltrans for field status.", fresh_window))
+        segment = _road_location(begin, "begin") + " to " + _road_location(lcs["location"].get("end") or {}, "end")
+        facility = closure.get("facility") or "facility unspecified"
+        summary = (f"{area.route}, {begin['beginCounty']} County — {facility}. "
+                   f"Caltrans lists “{label}” for {segment}. Check Caltrans for field status.")
+        cards.append(_dated(card, updated, start, end, now, summary, fresh_window))
     if cards:
         return cards
     newest = max(district_times)

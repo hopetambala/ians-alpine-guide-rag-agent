@@ -110,6 +110,23 @@ class LiveSourcesTests(unittest.TestCase):
         data[ROAD]["data"] = [closure_record("Kern"), closure_record(route="SR-120"), canceled]
         self.assertEqual(cards(data)["closures"]["status"], "reference")
 
+    def test_missing_location_name_preserves_other_closures_and_facility_scope(self):
+        data = feed()
+        highway = closure_record("Inyo")
+        highway["lcs"]["location"]["end"] = {"endLocationName": "", "endFreeFormDescription": "Pm 31.091"}
+        highway["lcs"]["closure"].update(facility="Conventional Hwy", typeOfClosure="One-Way Traffic")
+        rest_area = closure_record("Mono")
+        rest_area["lcs"]["closure"].update(facility="Rest Area", typeOfClosure="Full")
+        rest_area["lcs"]["location"]["end"] = {"endPostmilePrefix": "R", "endPostmile": "17.871"}
+        data[ROAD]["data"] = [rest_area, highway]
+        result = live.briefing("mosquito-flat", now=NOW, fetch=data.__getitem__)
+        cards = [item for item in result["sources"] if item["kind"] == "closures"]
+        self.assertEqual([card["status"] for card in cards], ["current", "current"])
+        self.assertIn("Rest Area", cards[0]["summary"])
+        self.assertIn("postmile R17.871", cards[0]["summary"])
+        self.assertIn("One-Way Traffic", cards[1]["summary"])
+        self.assertIn("Pm 31.091", cards[1]["summary"])
+
     def test_no_fetch_from_unexpected_forecast_host(self):
         data = feed()
         bad_url = "https://api.weather.gov.example.org/gridpoints/REV/43,40/forecast"
