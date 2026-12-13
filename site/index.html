@@ -17,17 +17,25 @@
     <div class="gift-layout">
       <div class="gift-copy">
         <p class="eyebrow">A Christmas gift from Hope</p>
-        <h1 id="gift-title" tabindex="-1">Merry Christmas,<br><em>Ian.</em></h1>
-        <p>I bought you a book for the mountains and made you a guide to go with it. There’s a little cord in your gift, too. Ready to open it?</p>
+        <h1 id="gift-title" tabindex="-1"><span class="greeting-line"><span>Merry</span></span> <span class="greeting-line"><span>Christmas,</span></span> <em class="greeting-line"><span>Ian.</span></em></h1>
+        <p>I bought you a book for the mountains and made you a guide to go with it. There’s a little cord in your gift, too.</p>
         <button type="button" id="unwrap-gift" class="primary">Unwrap your gift <span aria-hidden="true">↗</span></button>
       </div>
-      <div class="parcel-scene" aria-hidden="true">
-        <div class="parcel">
-          <div class="gift-book"><span>Ian’s<br><em>Alpine Guide</em></span></div>
-          <div class="wrapper wrap-left"></div><div class="wrapper wrap-right"></div>
-          <div class="band band-down"></div><div class="band band-across"></div>
-          <div class="bow"><b></b><b></b><i></i></div>
-          <div class="gift-tag"><small>For</small><em>Ian</em></div>
+      <div class="compass-stage">
+        <div class="compass-halo"></div>
+        <div class="compass-instrument">
+          <div class="compass-bail"></div>
+          <div class="compass-case" aria-hidden="true">
+            <div class="compass-lens"></div>
+            <div class="compass-bezel">
+              <i class="degree-ticks"></i>
+              <span class="north">N</span><span class="east">E</span><span class="south">S</span><span class="west">W</span>
+            </div>
+            <div class="compass-glass"></div>
+            <div class="compass-needle"><i></i><b></b></div>
+            <div class="ribbon-track"><i></i><b></b></div>
+          </div>
+          <button class="parcel-tag" id="pull-tag" type="button" aria-label="Pull the gift tag to unwrap your gift"><i></i><span>For <em>Ian</em><small>Pull ↘</small></span></button>
         </div>
       </div>
     </div>

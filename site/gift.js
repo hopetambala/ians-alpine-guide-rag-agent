@@ -3,11 +3,13 @@
   const cover = document.getElementById("gift-screen")
   const guide = document.getElementById("field-guide")
   const open = document.getElementById("unwrap-gift")
+  const tag = document.getElementById("pull-tag")
+  const instrument = tag.closest(".compass-instrument")
   const skip = document.getElementById("skip-gift")
   const replay = document.getElementById("replay-gift")
   const openedKey = "ians-alpine-guide.gift-opened.v1"
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-  let timer
+  let flight
   let bookKey
   const downloads = Array.from(document.querySelectorAll("[data-download-book]"))
   const downloadStatuses = Array.from(document.querySelectorAll("[data-download-status]"))
@@ -53,37 +55,131 @@
     })
   }
 
+  function clearFlight() {
+    resetTug()
+    if (!flight) return
+    flight.getAnimations().forEach(animation => animation.cancel())
+    flight.remove()
+    flight = undefined
+  }
+
   function reveal(moveFocus) {
-    clearTimeout(timer)
+    clearFlight()
     cover.hidden = true
     cover.classList.remove("unwrapping")
     guide.hidden = false
     open.disabled = false
     try { localStorage.setItem(openedKey, "yes") } catch { /* Storage is optional. */ }
-    if (moveFocus) document.getElementById("guide-title").focus()
+    if (moveFocus) {
+      window.scrollTo(0, 0)
+      document.getElementById("guide-title").focus({ preventScroll: true })
+    }
   }
 
   function wrap(moveFocus) {
-    clearTimeout(timer)
+    clearFlight()
     guide.hidden = true
     cover.hidden = false
     cover.classList.remove("unwrapping")
     open.disabled = false
     if (moveFocus) {
       window.scrollTo(0, 0)
-      open.focus()
+      open.focus({ preventScroll: true })
     }
   }
 
-  function unwrap() {
-    if (open.disabled) return
-    if (motion?.matches) { reveal(true); return }
-    open.disabled = true
-    cover.classList.add("unwrapping")
-    // The CSS sequence ends with the book's title still visible before the reveal.
-    timer = setTimeout(() => reveal(true), 1400)
+  function frame(left, top, width, height, radius, angle = 0) {
+    return {
+      left: left + "px", top: top + "px", width: width + "px", height: height + "px",
+      borderRadius: radius, transform: "rotate(" + angle + "rad)"
+    }
   }
 
+  async function unwrap() {
+    if (open.disabled) return
+    if (motion?.matches || !cover.animate) { reveal(true); return }
+    open.disabled = true
+    cover.classList.add("unwrapping")
+    const lens = cover.querySelector(".compass-lens").getBoundingClientRect()
+    const plane = document.createElement("div")
+    plane.className = "gift-flight"
+    plane.setAttribute("aria-hidden", "true")
+    document.body.append(plane)
+    flight = plane
+    const start = frame(lens.left, lens.top, lens.width, lens.height, "50%")
+    const panorama = frame(0, 0, document.documentElement.clientWidth, window.innerHeight, "0%")
+    try {
+      await plane.animate([
+        { ...start, opacity: 0, offset: 0 },
+        { ...start, opacity: 0, offset: .34 },
+        { ...start, opacity: 1, offset: .42, easing: "cubic-bezier(.65,0,.17,1)" },
+        { ...panorama, opacity: 1, offset: .93 },
+        { ...panorama, opacity: 1 }
+      ], { duration: 1780, fill: "both" }).finished
+
+      // Match the same illustration in the guide, including its printed frame's tilt.
+      cover.hidden = true
+      guide.hidden = false
+      window.scrollTo(0, 0)
+      const photo = guide.querySelector(".hero-photo img")
+      const bounds = photo.getBoundingClientRect()
+      const rotation = getComputedStyle(photo.parentElement).transform
+      const matrix = new DOMMatrixReadOnly(rotation === "none" ? undefined : rotation)
+      const angle = Math.atan2(matrix.b, matrix.a)
+      const end = frame(bounds.left + (bounds.width - photo.offsetWidth) / 2,
+        bounds.top + (bounds.height - photo.offsetHeight) / 2,
+        photo.offsetWidth, photo.offsetHeight, "0%", angle)
+      await plane.animate([panorama, end], {
+        duration: 820, easing: "cubic-bezier(.55,0,.13,1)", fill: "forwards"
+      }).finished
+    } catch {
+      // Skip, replay and viewport changes can cancel either part of the camera move.
+    } finally {
+      if (flight === plane) reveal(true)
+    }
+  }
+
+  window.addEventListener("resize", () => { if (flight) reveal(true) })
+  motion?.addEventListener?.("change", () => { if (flight && motion.matches) reveal(true) })
+
+  let tug
+  let ignoreTagClick = false
+
+  function resetTug() {
+    tug = undefined
+    instrument.classList.remove("tugging")
+    instrument.style.removeProperty("--tug-x")
+    instrument.style.removeProperty("--tug-y")
+  }
+
+  tag.addEventListener("pointerdown", event => {
+    if (open.disabled || !event.isPrimary || event.button !== 0) return
+    ignoreTagClick = false
+    tug = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    tag.setPointerCapture(event.pointerId)
+    instrument.classList.add("tugging")
+  })
+  tag.addEventListener("pointermove", event => {
+    if (event.pointerId !== tug?.id || open.disabled) return
+    const dx = event.clientX - tug.x
+    const dy = event.clientY - tug.y
+    // Give the cord a little resistance before the ribbon slips free.
+    const distance = Math.hypot(dx, dy)
+    const tension = 0.42 / (1 + distance / 100)
+    if (!motion?.matches) {
+      instrument.style.setProperty("--tug-x", dx * tension + "px")
+      instrument.style.setProperty("--tug-y", dy * tension + "px")
+    }
+    if (distance >= 42) {
+      ignoreTagClick = true
+      tug = undefined
+      unwrap()
+    }
+  })
+  tag.addEventListener("lostpointercapture", () => { if (!open.disabled) resetTug() })
+  tag.addEventListener("click", event => {
+    if (!ignoreTagClick || !event.detail) unwrap()
+  })
   open.addEventListener("click", unwrap)
   const prompt = document.getElementById("setup-prompt")
   const copy = document.getElementById("copy-prompt")
@@ -104,11 +200,11 @@
   skip.addEventListener("click", () => reveal(true))
   replay.addEventListener("click", () => wrap(true))
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !cover.hidden) reveal(true)
+    if (event.key === "Escape" && (!cover.hidden || flight)) reveal(true)
   })
   window.addEventListener("hashchange", () => {
     if (readCard()) { wrap(true); return }
-    if (location.hash && !cover.hidden) reveal(false)
+    if (location.hash && (!cover.hidden || flight)) reveal(false)
   })
 
   let opened = false

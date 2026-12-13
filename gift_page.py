@@ -59,6 +59,8 @@ def build():
     page = (SITE / "index.html").read_text()
     image = "data:image/webp;base64," + base64.b64encode((SITE / "sierra.webp").read_bytes()).decode("ascii")
     css = (SITE / "style.css").read_text().replace("url('/sierra.webp')", "url('" + image + "')")
+    terrain = base64.b64encode((SITE / "terrain.webp").read_bytes()).decode("ascii")
+    css = css.replace("url('/terrain.webp')", "url('data:image/webp;base64," + terrain + "')")
     scripts = "\n".join("<script>" + (SITE / filename).read_text() + "</script>"
                         for filename in ("gift-book.js", "gift.js"))
     before, live = page.split("<!-- interactive-desk:begin -->")
