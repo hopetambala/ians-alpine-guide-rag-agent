@@ -1,5 +1,5 @@
 const byId = id => document.getElementById(id)
-const labels = {requirements:"Before you register", instruction:"What the staff teach", gear:"Equipment", reading:"Assigned reading", compass:"Compass requirement", attendance:"Attendance and graduation"}
+const labels = {requirements:"Before you register", instruction:"What you’ll learn", gear:"Equipment", reading:"Assigned reading", compass:"Compass requirement", attendance:"Attendance and graduation"}
 let catalog
 
 function add(parent, tag, text) {
@@ -19,15 +19,15 @@ function display(course) {
   byId("progress").textContent = done + " of " + course.lessons.length + " checks saved"
   const goal = byId("goal")
   goal.replaceChildren()
-  goal.append(catalog.goal === course.id ? "This is your saved course goal. " : "You can preview this path or save it as your goal. ")
-  add(goal,"a","Edit my goal").href = "/companion"
+  goal.append(catalog.goal === course.id ? "This is your saved course goal. " : "To follow this course, select it as your goal in the field notebook. ")
+  add(goal,"a","Open field notebook").href = "/companion"
   const list = byId("lessons")
   list.replaceChildren()
   const titles = new Map(course.lessons.map(item=>[item.id,item.title]))
   for (const lesson of course.lessons) {
     const item = add(list,"li","")
     if (lesson.id === course.recommended_lesson) add(item,"p","Recommended next").className="lesson-info"
-    else if (lesson.completed) add(item,"p","Knowledge check saved").className="lesson-info"
+    else if (lesson.completed) add(item,"p","Quiz passed").className="lesson-info"
     const title = add(item,"h4","")
     title.className="lesson-title"
     add(title,"a",lesson.title).href = "/#lesson-" + encodeURIComponent(lesson.id)
@@ -70,7 +70,7 @@ async function load() {
     display(selected)
     byId("status").hidden = true
   } catch {
-    byId("status").textContent="Course preparation could not be loaded. Refresh the page to try again."
+    byId("status").textContent="The course list didn’t load. Refresh the page to try again."
   }
 }
 load()

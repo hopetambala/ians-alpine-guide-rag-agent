@@ -1,22 +1,22 @@
 # Ian’s Alpine Guide
 
-Ian, scan the QR on the **printed gift card from Hope**, unwrap the gift and tap **Download your book**. Hope bought the EPUB for you. You can download it without an email address or GitHub account. If you scan on your phone, transfer the downloaded EPUB to the computer where you want to study.
+To download your copy of **Freedom of the Hills**, scan the QR code on Hope’s printed card, unwrap the gift, and tap **Download your book**. The download is already paid for and opens without signing in. If you use your phone, send the EPUB to the computer where you’ll study.
 
-Now open **Claude, Codex, ChatGPT or Cursor** and paste the message below. When your agent asks where the book is, give it the path to the file on your computer. Keep the printed QR and its private link to yourself.
+To read with the tutor, paste the message below into **Claude, Codex, ChatGPT or Cursor**. If your app asks where the book is, give it the local file path. Keep your card’s private link to yourself.
 
 [Preview the gift website](https://hopetambala.github.io/ians-alpine-guide-rag-agent/) · [Preview the public card design](gift/ians-alpine-gift-card.pdf) · [Read the independent course review](review/course-preparation.md)
 
 ## Give this message to your agent
 
 ```text
-Help me connect Ian’s Alpine Guide to this chat. Follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and use https://github.com/hopetambala/ians-alpine-guide-rag-agent. I have the tenth-edition EPUB. Ask where I saved it. Once connected, call guide_status, then ask what I’d like to learn. Link the passage you use and show me a figure or animation when it helps. Ask before saving anything about me.
+Help me set up Ian’s Alpine Guide in this chat. The instructions are at https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and the project is at https://github.com/hopetambala/ians-alpine-guide-rag-agent. Check whether my book is already loaded. If you need the EPUB, ask where I saved it. Once connected, call guide_status to check the edition. Use ask_guide to answer “What is a bight?” Show me the answer in this chat with the reading link. Start the local reader if needed for citations and figures. Ask before saving anything about me.
 ```
 
 A local coding agent with terminal access can run the setup on the computer holding your book. A hosted ChatGPT conversation can walk you through it. To call the private tutor from ChatGPT on the web, your workspace needs a custom MCP connection and a secure tunnel to that computer. [Instructions for your chat app](setup.md)
 
-The book behind the gift is **Mountaineering: The Freedom of the Hills, 10th edition**, a standard introductory reference for mountaineering. The tutor searches the chapters and glossary in your own EPUB and links to sections where you can see the figures in context. Your private desk also has **15 lessons** and a notebook for questions to bring to class. [See the edition at Mountaineers Books](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition)
+The guide is a retrieval-augmented generation (RAG) agent built for **Mountaineering: The Freedom of the Hills, 10th edition**. Ask about a contour interval and the agent finds the book’s explanation and links to the map in chapter 5. Ask about course gear and it cites the course provider. Its 15 lessons connect the readings to practice, and you can save a quiz result to pick up where you left off. [See the edition at Mountaineers Books](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition)
 
-## Open your study desk
+## Local reader setup for your agent
 
 You need Python 3.10 or newer with SQLite FTS5. If you already have the project, open a terminal in its folder. To download it on a new computer, run these commands.
 
@@ -37,27 +37,25 @@ If the status shows the tenth edition and `"format": "epub"`, it’s ready. For 
 python3 alpine.py ingest "$HOME/Downloads/Freedom-of-the-Hills-10th-Edition.epub"
 ```
 
-Start the desk, leave the terminal open, and follow the link underneath. On your next visit, this is the only command you need. Press **Ctrl+C** in the terminal to close the desk.
+The agent can start the local reader to serve the citations it shares in chat. Leave the process running while reading. Press **Ctrl+C** in its terminal to stop it.
 
 ```sh
 python3 alpine.py serve
 ```
 
-[Open my local study desk](http://127.0.0.1:8741/)
-
 ## Ask your first question
 
-In your connected chat, ask about something you want to understand. For example, “What is a contour interval? Show me the figure in the book.” Open the cited reading on your study computer. You can also pick a lesson at the local desk or bring a question to class.
+In your connected chat, ask about something you want to understand. For example, “What is a contour interval? Show me the figure in the book.” Ask the agent to explain the figure in chat, link the source, and wait for your next question.
 
 ## Choose what to study next
 
 | If you want to… | Try this |
 | --- | --- |
 | Understand something in the book | Ask “What is a bight?” and follow the citation. The desk searches all 28 chapters, the ratings appendix and the glossary. Broad questions can return passages for you to compare. |
-| Prepare for the Wilderness Travel Course | Choose WTC in **Prepare for class** to see its 13 lessons. Start with contour lines, map and compass vocabulary, packing, or camp planning. The pathway includes provider guidance on gear, conditioning and assigned reading. [Official WTC course](https://wildernesstravelcourse.org/the-course/) |
-| Prepare for International Alpine Guides | Choose the 11-lesson IAG path to map your off-trail experience, study the terminology and write questions for your guide. Check the provider’s entry and fitness requirements directly. [Official IAG course](https://www.internationalalpineguides.com/intro-mountaineering) |
-| Decide what to do with the gear on your desk | Save confirmed items in **Companion**, then read **Next desk exercise**. A practice entry records your own account. A qualified instructor can assess physical technique in person. |
-| Learn to read a current bulletin | Open **Official conditions** in the companion and choose **Mosquito Flat** or **Hidden Valley**. Read the issuer, area and expiry. Recheck the exact route and outing date with your instructor. [Coverage and source guide](docs/live-sources.md) |
+| Prepare for the Wilderness Travel Course | “Use Ian’s Alpine Guide to show me the WTC study path and cite the course’s gear requirements.” |
+| Prepare for International Alpine Guides | “Use the IAG path to suggest my next reading. Link the provider’s entry requirements.” |
+| Practice with gear | “Find a desk exercise for my practice cord. Show me what you’d record in my notebook and wait for my permission.” |
+| Learn to read a bulletin | “List the supported areas and wait for me to choose. Then show me the official sources, dates and coverage for that area.” |
 | Use Claude, Codex, ChatGPT or Cursor | Connect your preferred app to the same tutor, book and saved progress. [Choose your app in setup.md](setup.md) |
 
 A separate AI reviewer checked how the tutor handles course questions and field decisions. Qualified instructor review of the technical curriculum is pending. The course providers determine eligibility and make their own field assessments. [Course preparation review](review/course-preparation.md) · [Retrieval evidence](review/evidence.md)

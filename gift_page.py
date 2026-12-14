@@ -6,9 +6,6 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent / "site"
 PROJECT = "https://github.com/hopetambala/ians-alpine-guide-rag-agent/blob/main"
 SETUP = PROJECT + "/setup.md"
-LOCAL_DESK = """
-      <p class="invite-note">Already set up on this computer? <a href="http://127.0.0.1:8741/">Open your study desk</a>.</p>
-"""
 
 
 def build():
@@ -21,19 +18,21 @@ def build():
                         for filename in ("gift-book.js", "gift.js"))
     before, live = page.split("<!-- interactive-desk:begin -->")
     _, after = live.split("<!-- interactive-desk:end -->")
-    _, footer = after.split("</main>")
-    page = before + LOCAL_DESK + "</main>" + footer
+    page = before + after
     replacements = {
+        '<body class="gift-home"': '<body class="gift-home" data-invitation',
         '<link rel="stylesheet" href="/style.css">': "<style>" + css + "</style>",
         '<script defer src="/site.js"></script>': "",
         '<script defer src="/gift-book.js"></script>': "",
         '<script defer src="/gift.js"></script>': "",
         '</body>': scripts + "\n</body>",
         'src="/sierra.webp"': 'src="' + image + '"',
-        '<a href="#path">Lessons</a><a href="/companion">Companion</a>':
-            '',
         'href="/setup"': 'href="' + SETUP + '"',
     }
+    for attr, filename, mime in (("poster", "contour-preview.png", "image/png"),
+                                 ("src", "contour-preview.mp4", "video/mp4")):
+        data = base64.b64encode((SITE / filename).read_bytes()).decode("ascii")
+        replacements[f'{attr}="/{filename}"'] = f'{attr}="data:{mime};base64,{data}"'
     for original, replacement in replacements.items():
         if page.count(original) != 1:
             raise ValueError("The gift template changed at " + original)

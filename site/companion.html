@@ -12,13 +12,13 @@
   <header><a href="/">Ian’s Alpine Guide</a><nav aria-label="Main"><a href="/#path">Lessons</a><a href="/course-prep">Course preparation</a></nav></header>
   <main>
     <h1>Your field notebook<span>.</span></h1>
-    <p class="intro">Choose a course, take stock of your kit, and keep notes for the next time you practice. Your notebook is saved on this computer.</p>
+    <p class="intro">What did you try? What would you like to ask in class? Save your notes and gear list here on your computer.</p>
     <div class="columns">
       <aside>
-        <nav aria-label="Notebook sections"><a href="#goal">Learning goal</a><a href="#equipment">Equipment</a><a href="#practice">Practice journal</a><a href="#conditions">Official conditions</a></nav>
+        <nav aria-label="Notebook sections"><a href="#goal">Learning goal</a><a href="#equipment">Equipment</a><a href="#practice">Practice journal</a><a href="#conditions">Weather and advisories</a></nav>
         <section class="suggestion" aria-labelledby="suggestion-title">
-          <h2 id="suggestion-title">Next desk exercise</h2>
-          <p id="suggestion-text">Loading your study suggestion…</p>
+          <h2 id="suggestion-title">Suggested exercise</h2>
+          <p id="suggestion-text">Loading exercise…</p>
           <p class="meta" id="suggestion-basis"></p>
           <a hidden id="suggestion-link" href="/#path">Open the lesson →</a>
         </section>
@@ -31,14 +31,14 @@
           <form id="goal-form">
             <label for="goal-select">What are you working toward?</label>
             <select id="goal-select" name="goal"><option value="general">Explore mountaineering basics</option><option value="wtc">Wilderness Travel Course</option><option value="iag">International Alpine Guides introductory course</option></select>
-            <label for="goal-note">My question for class <span>(optional)</span></label>
-            <textarea rows="2" maxlength="600" id="goal-note" name="goal_note" placeholder="What would I like an instructor to watch me do?"></textarea>
-            <button type="submit" disabled>Save my goal locally</button>
+            <label for="goal-note">Question for class <span>(optional)</span></label>
+            <textarea rows="2" maxlength="600" id="goal-note" name="goal_note" placeholder="Could you watch me orient my map?"></textarea>
+            <button type="submit" disabled>Save goal</button>
           </form>
         </section>
         <section id="equipment">
           <h2>Equipment</h2>
-          <p>Record what you actually have. The model field can stay blank until you check the label.</p>
+          <p>List the gear you have for class or practice.</p>
           <ul id="gear-list" class="entries"></ul>
           <details id="gear-details"><summary>Add or edit equipment</summary>
             <form id="gear-form">
@@ -47,26 +47,26 @@
               <div><label for="gear-name">Name</label><input required maxlength="100" name="name" id="gear-name" placeholder="My compass"></div></div>
               <label for="gear-model">Make and model <span>(optional)</span></label><input id="gear-model" name="model" maxlength="120">
               <label class="confirmation"><input name="confirmed" id="gear-confirmed" type="checkbox" required> I have this item.</label>
-              <div class="actions"><button type="submit" disabled>Save item locally</button><button type="button" class="secondary" id="gear-cancel">Cancel</button></div>
+              <div class="actions"><button type="submit" disabled>Save item</button><button type="button" class="secondary" id="gear-cancel">Cancel</button></div>
             </form>
           </details>
         </section>
         <section id="practice">
           <h2>Practice journal</h2>
-          <p>Keep your own account of a desk exercise, class or outing. An instructor can assess practical skills in person.</p>
+          <p>After a lesson or an outing, write down what you tried and what you’d like to practice with an instructor.</p>
           <ul id="practice-list" class="entries"></ul>
           <details id="practice-details"><summary>Add or edit a practice note</summary>
             <form id="practice-form">
               <div class="pair"><div><label for="practice-date">Date</label><input type="date" required id="practice-date" name="practiced_on"></div>
-              <div><label for="practice-setting">Where I practiced</label><select id="practice-setting" name="setting"><option value="desk">At my desk</option><option value="class">In class</option><option value="outing">On an outing</option></select></div></div>
+              <div><label for="practice-setting">Where did you practice?</label><select id="practice-setting" name="setting"><option value="desk">At my desk</option><option value="class">In class</option><option value="outing">On an outing</option></select></div></div>
               <label for="practice-topic">Topic</label><select id="practice-topic" name="topic"><option value="navigation">Navigation</option><option value="packing">Packing</option><option value="cord">Cord vocabulary</option><option value="camp">Camp planning</option><option value="field-experience">Field experience</option><option value="other">Other study</option></select>
-              <label for="practice-note">What I tried or want to ask next</label><textarea rows="3" required maxlength="1200" id="practice-note" name="note" placeholder="I compared two slopes on a map. I want to ask about the spacing near the pass."></textarea>
-              <div class="actions"><button type="submit" disabled>Save my note locally</button><button type="button" class="secondary" id="practice-cancel">Cancel</button></div>
+              <label for="practice-note">Practice notes</label><textarea rows="3" required maxlength="1200" id="practice-note" name="note" placeholder="I compared two slopes on a map. I want to ask about the spacing near the pass."></textarea>
+              <div class="actions"><button type="submit" disabled>Save note</button><button type="button" class="secondary" id="practice-cancel">Cancel</button></div>
             </form>
           </details>
         </section>
         <section id="conditions">
-          <h2>Official conditions</h2><p>Choose a study area to consult its weather and advisory sources. Check the location and validity period on each bulletin when planning with your group.</p>
+          <h2>Weather and advisories</h2><p>Choose an area to see its forecasts and advisories. Check where and when each bulletin applies.</p>
           <form id="conditions-form"><label for="area">Study area</label><select id="area" disabled required></select><button id="load-conditions" type="submit" disabled>Look up official sources</button></form>
           <p id="conditions-status" role="status"></p><div id="conditions-results"></div>
         </section>

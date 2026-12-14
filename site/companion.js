@@ -85,7 +85,7 @@ function listItems(kind, items) {
       const category = optionLabel(byId("gear-category"), item.category);
       add(row, "p", item.model ? category + " · " + item.model : category, "meta");
     } else {
-      add(row, "p", item.practiced_on + " · " + optionLabel(byId("practice-setting"), item.setting) + " · Self-reported", "meta");
+      add(row, "p", item.practiced_on + " · " + optionLabel(byId("practice-setting"), item.setting) + " · Your entry", "meta");
       add(row, "p", item.note);
     }
     const actions = add(row, "div", "", "actions");
@@ -98,7 +98,7 @@ function listItems(kind, items) {
       }
     }, "Remove " + title);
   }
-  if (!items.length) add(list, "li", gear ? "No equipment recorded yet." : "Your notes will appear here.", "meta");
+  if (!items.length) add(list, "li", gear ? "No equipment recorded yet." : "No practice notes yet.", "meta");
 }
 
 function render(profile, syncGoal) {

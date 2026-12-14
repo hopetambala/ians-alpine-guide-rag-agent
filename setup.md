@@ -1,14 +1,16 @@
 # Use Ian’s guide in your own chat
 
-Scan the QR on your printed gift card from Hope, unwrap the gift, and tap **Download your book**. The download works without an email address or GitHub account. If you open the gift on a phone, transfer the EPUB to your study computer. Then open your preferred chat app and give your agent the message below. An agent that can open websites can also start from the gift’s own [public instructions](https://hopetambala.github.io/ians-alpine-guide-rag-agent/llms.txt).
+Scan the QR code on Hope’s printed card, unwrap the gift, and tap **Download your book**. If you’re on your phone, send the EPUB to the computer where you’ll study. You can keep the filename it came with.
+
+On that computer, paste this message into your chat app. If it asks for the book, give it the path to the file. The QR link on your card is private.
 
 ```text
-Help me connect Ian’s Alpine Guide to this chat. Follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and use https://github.com/hopetambala/ians-alpine-guide-rag-agent. I have the tenth-edition EPUB. Ask where I saved it. Once connected, call guide_status, then ask what I’d like to learn. Link the passage you use and show me a figure or animation when it helps. Ask before saving anything about me.
+Help me set up Ian’s Alpine Guide in this chat. The instructions are at https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and the project is at https://github.com/hopetambala/ians-alpine-guide-rag-agent. Check whether my book is already loaded. If you need the EPUB, ask where I saved it. Once connected, call guide_status to check the edition. Use ask_guide to answer “What is a bight?” Show me the answer in this chat with the reading link. Start the local reader if needed for citations and figures. Ask before saving anything about me.
 ```
 
-Hope has already bought **Mountaineering: The Freedom of the Hills, 10th edition** for you. Save the downloaded EPUB in Downloads as `Freedom-of-the-Hills-10th-Edition.epub`, or keep its current filename. Give your local agent the file path. Keep your printed QR and its private link out of the chat. This standard introductory reference is the book the tutor indexes. [Publisher’s edition details](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition)
+If your chat app can run terminal commands on your computer, it can do the setup for you. If you use ChatGPT on the web, you’ll run the commands on your computer and connect your workspace through a secure tunnel. [ChatGPT connection instructions](#chatgpt-on-the-web)
 
-A local agent with terminal access can download the project, prepare it, and help register its Model Context Protocol (MCP) tools. In a hosted chat, the agent can guide you through steps that need to run on your computer. Hosted ChatGPT needs a workspace that allows custom MCP connections, the corresponding tunnel permissions and a running tunnel client before it can use the tutor. [ChatGPT connection](#chatgpt-on-the-web)
+For reference, the gift is the EPUB of **Mountaineering: The Freedom of the Hills, 10th edition**. [Publisher’s edition details](https://www.mountaineers.org/books/books/mountaineering-the-freedom-of-the-hills-10th-edition) · [Instructions for your agent](https://hopetambala.github.io/ians-alpine-guide-rag-agent/llms.txt)
 
 [Prepare the guide](#prepare-the-guide-once), then choose [Claude Code](#claude-code), [Claude Desktop](#claude-desktop), [Codex](#codex-cli-and-local-codex-chat), [Cursor](#cursor), or [ChatGPT](#chatgpt-on-the-web). The commands below assume macOS or Linux.
 
@@ -29,7 +31,7 @@ Look for the tenth-edition title and `"format": "epub"`. If that edition is alre
 .venv/bin/python alpine.py ask "What is a bight?"
 ```
 
-The answer should cite the glossary entry. Your chat app starts the MCP adapter itself. Share this connection only with people who should have access to Ian’s local study record. Tool responses, including any requested book excerpts and notes, enter the connected chat. To open clickable readings with the figures, also run `.venv/bin/python alpine.py serve` in a second terminal. The reader opens on the computer that holds the book. [Local study desk](http://127.0.0.1:8741/)
+The answer should cite the glossary entry. Your chat app starts the MCP adapter itself. Anyone you share this connection with can access your study record. Tool responses, including any requested book excerpts and notes, enter the connected chat. To open clickable readings with the figures, also run `.venv/bin/python alpine.py serve` in a second terminal. The reader opens on the computer that holds the book. [Local study desk](http://127.0.0.1:8741/)
 
 ## Claude Code
 
@@ -83,7 +85,7 @@ Open this project in Cursor. Add the same JSON generated in [Claude Desktop](#cl
 
 ## ChatGPT on the web
 
-Web chat needs a connection back to the computer holding the book. For a workspace with custom MCP plugins and **Secure MCP Tunnel** access, use this same adapter over the tunnel. Use a workspace and plugin audience appropriate for Ian’s private, single-learner data. The connected chat receives retrieved excerpts and any progress returned by its tool calls.
+Web chat needs a connection back to the computer holding the book. For a workspace with custom MCP plugins and **Secure MCP Tunnel** access, use this same adapter over the tunnel. Choose who can use the plugin carefully. It gives them access to your study notebook. The connected chat receives retrieved excerpts and any progress returned by its tool calls.
 
 1. In OpenAI Platform tunnel settings, create or select a tunnel associated with the intended ChatGPT workspace and Platform organization. Obtain the runtime key and install the official `tunnel-client` on the computer holding the book. [Tunnel setup, permissions, and download](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
 2. Make the runtime key available to that terminal as `CONTROL_PLANE_API_KEY`. From the project folder, replace `YOUR_TUNNEL_ID` and run the commands below. Leave the last command running while using the plugin.
@@ -99,7 +101,7 @@ tunnel-client run --profile alpine-guide
 
 ## First conversation
 
-> Use the alpine-guide tools. Check which book is loaded, then tell me what I should study next. Link the reading, ask me one question, and wait for my answer. Ask before saving my result or remembering anything I missed.
+> Check that my copy of Freedom of the Hills is loaded. What is a bight? Link me to the passage, then help me start the first lesson. Ask before saving my quiz results or notes.
 
 Once that works, try “Compare what WTC and IAG say about bringing my own equipment. Link each provider.” To explore official conditions, ask “List the supported areas.” Choose one and ask the guide to show the issuer, time window and any missing sources. To try the notebook, ask “I own a practice cord. Show me what you would save, and wait for me to confirm.”
 

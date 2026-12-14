@@ -29,7 +29,8 @@ DOCS = {"/setup": "setup.md", "/readme": "README.md", "/review": "review/course-
 # live outside this tree and are available only through their specific reader/API routes.
 MEDIA = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
          ".json": "application/json", ".txt": "text/plain", ".jpg": "image/jpeg",
-         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".png": "image/png", ".woff2": "font/woff2"}
+         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".png": "image/png",
+         ".mp4": "video/mp4", ".woff2": "font/woff2"}
 ASSETS = {"/" + path.relative_to(SITE).as_posix(): (path, MEDIA[path.suffix])
           for path in SITE.rglob("*") if path.is_file() and not path.is_symlink() and path.suffix in MEDIA}
 
@@ -38,7 +39,7 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self, code, data, mime="application/json"):
         body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", mime if mime == "application/octet-stream" or mime.startswith(("image/", "font/")) else mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime == "application/octet-stream" or mime.startswith(("image/", "font/", "video/")) else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

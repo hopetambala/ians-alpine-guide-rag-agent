@@ -1,4 +1,10 @@
 const element = (id) => document.getElementById(id)
+// Older lesson and desk bookmarks still open their local controls.
+function showBookmarkedDesk() {
+  element("local-desk").hidden = !/^#(?:path$|desk$|agents$|lesson-)/.test(location.hash)
+}
+showBookmarkedDesk()
+window.addEventListener("hashchange", showBookmarkedDesk)
 const question = element("question")
 const answer = element("answer")
 function append(parent, tag, text) {
@@ -27,11 +33,11 @@ async function initialize() {
     const response = await fetch("/api/status")
     if (!response.ok) throw Error()
     const {corpus, model} = await response.json()
-    const names = {empty: "Empty collection · Import your EPUB, PDF, or practice notebook.",
-      demo: "Practice notebook · Original sample pages",
+    const names = {empty: "Import your ebook, a PDF, or the sample notebook to ask a question.",
+      demo: "Sample notebook",
       book: "Imported PDF · Edition unverified"}
     element("status").textContent = names[corpus.kind] + (corpus.kind === "empty" ? "" :
-      (model ? " · Local model enabled" : " · Evidence-only mode"))
+      (model ? " · Local model enabled" : " · Answers show matching passages"))
     if (corpus.format === "epub") element("status").textContent = corpus.chapters + " chapters · 10th edition · Private EPUB"
     if (corpus.kind === "demo") example = "How did Ian store his notebook?"
     element("example").hidden = corpus.kind === "empty"
@@ -52,8 +58,8 @@ element("ask").addEventListener("submit", async (event) => {
       headers: {"Content-Type":"application/json"}, body: JSON.stringify({question: question.value})})
     const data = await response.json()
     if (!response.ok) throw Error(data.error || "Request failed.")
-    const headings = {lesson:"Recommended lesson", empty:"The collection is empty.", insufficient_evidence:"Insufficient evidence",
-      evidence_only:"Retrieved passages", answered:"Study answer"}
+    const headings = {lesson:"Recommended lesson", empty:"Add a book to get started", insufficient_evidence:"No clear answer in the readings",
+      evidence_only:"Passages from the reading", answered:"Answer"}
     answer.replaceChildren()
     append(answer, "h3", headings[data.status])
     if (data.lesson) {
@@ -64,7 +70,7 @@ element("ask").addEventListener("submit", async (event) => {
     }
     if (data.notice) append(answer, "p", data.notice)
     if (data.redirect_url === "/companion") {
-      append(answer, "a", "Check official sources in your companion →").href = "/companion"
+      append(answer, "a", "Find weather and advisories in your field notebook →").href = "/companion"
     }
     if (data.practice) {
       append(answer, "p", data.practice.prompt)
@@ -84,7 +90,7 @@ element("ask").addEventListener("submit", async (event) => {
       append(block, "cite", source.id + " · " + data.corpus.title + " · " + location + " " + source.pdf_page + label)
     }
   } catch (error) {
-    answer.textContent = "Could not complete the query. " + error.message
+    answer.textContent = "The guide couldn’t answer this question. " + error.message
   } finally {
     element("submit").disabled = false
   }
@@ -125,7 +131,7 @@ function showLesson(id) {
     }
   }
   if (!lesson.reading) {
-    append(panel, "p", "Import the tenth-edition EPUB to open this reading and its knowledge check.")
+    append(panel, "p", "Import the tenth-edition EPUB to open this reading and its quiz.")
     return
   }
   const quiz = lesson.review || lesson
@@ -157,7 +163,7 @@ function showLesson(id) {
   consent.className = "consent"
   const save = append(consent, "input", "")
   save.type = "checkbox"
-  consent.append("Save this result on this computer and revisit concepts I miss")
+  consent.append("Save my result on this computer and let me review missed questions")
   const submit = append(form, "button", "Check my answer")
   const feedback = append(form, "p", "")
   feedback.setAttribute("role", "status")
@@ -178,7 +184,7 @@ function showLesson(id) {
           showLesson(id)
           const updated = panel.querySelector(".feedback")
           const outcome = !data.correct ? " A follow-up question is saved for review."
-            : lesson.review ? " Review completed." : " Knowledge check saved."
+            : lesson.review ? " Review completed." : " Quiz result saved."
           updated.textContent = data.feedback + outcome
           if (!data.correct) {
             updated.append(" ")
@@ -215,7 +221,7 @@ async function loadPath() {
     course = await response.json()
     if (!openFromHash(location.hash)) showLesson(course.recommended_lesson || course.lessons[0].id)
   } catch {
-    panel.textContent = "The learning path could not be loaded. Reload to try again."
+    panel.textContent = "The lessons didn’t load. Refresh the page to try again."
   }
 }
 loadPath()

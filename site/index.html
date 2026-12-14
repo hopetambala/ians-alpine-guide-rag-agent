@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f6f1e5">
-  <title>Ian’s Alpine Guide · A Christmas gift</title>
+  <meta name="description" content="Study Freedom of the Hills with an AI tutor built for the 10th edition. Ask a question, open the cited passage, and find your next lesson.">
+  <title>Ian’s Alpine Guide · Your personal alpine field tutor</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/gift-book.js"></script>
   <script defer src="/gift.js"></script>
@@ -13,12 +14,12 @@
 </head>
 <body class="gift-home" data-opening="panorama">
   <section id="gift-screen" class="gift-screen" aria-labelledby="gift-title" hidden>
-    <div class="gift-bar"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</span><button class="quiet" id="skip-gift" type="button">Skip opening <span aria-hidden="true">↗</span></button></div>
+    <div class="gift-bar"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Ian’s Alpine Guide</span><button class="quiet" id="skip-gift" type="button">Open without animation <span aria-hidden="true">↗</span></button></div>
     <div class="gift-layout">
       <div class="gift-copy">
-        <p class="eyebrow">A Christmas gift from Hope</p>
+        <p class="eyebrow">From Hope</p>
         <h1 id="gift-title" tabindex="-1"><span class="greeting-line"><span>Merry</span></span> <span class="greeting-line"><span>Christmas,</span></span> <em class="greeting-line"><span>Ian.</span></em></h1>
-        <p>I kept recommending <em>Freedom of the Hills</em> because it’s the book the Wilderness Travel Course teaches from. I wanted you to have your own copy, so I made you an AI tutor to read it with you. The green cord is for when you’d rather try a knot with your hands.</p>
+        <p>Here’s your own copy of <em>Freedom of the Hills</em>. I keep seeing it on mountaineering course reading lists, and some courses even require it! It comes with a RAG-based AI agent that searches the book when you ask a mountaineering question. Follow a citation and you can read the passage behind the answer for yourself.</p>
         <button type="button" id="unwrap-gift" class="primary">Unwrap your gift <span aria-hidden="true">↗</span></button>
       </div>
       <div class="compass-stage">
@@ -43,56 +44,105 @@
 
   <div id="field-guide">
     <a class="skip-content" href="#guide-title">Skip to guide</a>
-    <header class="site-head"><a href="#guide-title" class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</a>
-      <nav aria-label="Main"><a href="#agent-setup">Chat setup</a><a href="#path">Lessons</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
+    <header class="site-head"><a href="#guide-title" class="brand"><i class="summit-mark" aria-hidden="true"></i> Ian’s Alpine Guide</a>
+      <nav aria-label="Main"><a href="#sample">Map prompt</a><a href="#agent-setup">Setup</a><a href="#study-prompts">Study prompts</a></nav>
     </header>
     <main class="home-main">
       <section class="guide-hero" aria-labelledby="guide-title">
         <div class="hero-copy">
-          <h1 id="guide-title" tabindex="-1">Your copy of <em>Freedom of the Hills.</em></h1>
-          <p>This is the 10th edition of <em>Mountaineering: The Freedom of the Hills</em>. Open your chat and ask, “What is a contour interval?” Your AI tutor can take you to the map in chapter 5 and show you how the elevation changes as you cross each line.</p>
-          <p class="book-handoff" data-card-instructions>Scan the QR on your printed card to download the book. No sign-in needed.</p>
-          <p class="book-handoff" data-card-unlocked hidden>Save the EPUB on the computer you’ll study on. If you’re on your phone, send the file to that computer.</p>
-          <noscript>Turn on JavaScript to download the book from your printed card.</noscript>
-          <div class="actions"><button class="primary" data-download-book hidden type="button">Download your book <span aria-hidden="true">↓</span></button><a class="primary" id="start-guide" href="#agent-setup">Set up your AI tutor <span aria-hidden="true">↓</span></a></div>
+          <p class="eyebrow">Alpine Field Notes</p>
+          <h1 id="guide-title" tabindex="-1">Your personal <em>alpine field tutor</em></h1>
+          <p>Paste the prompt below into the AI chat you already use. It’ll connect you to a RAG-based tutor built around the 10th edition of <em>Mountaineering: The Freedom of the Hills</em>. Ask a question as you read and the tutor will bring the relevant passage from your EPUB into the conversation, with a link so you can read on.</p>
+          <p><em>“I would’ve just gotten you the book, but who reads books anymore? Ha!”</em> — Hope</p>
+          <div class="actions">
+            <a class="primary" id="start-guide" href="#setup-prompt">Get the setup prompt <span aria-hidden="true">↓</span></a>
+            <a class="inline-link" id="try-sample" href="#sample">Try the map prompt</a>
+          </div>
+          <button class="primary" data-download-book hidden type="button">Download your book <span aria-hidden="true">↓</span></button>
           <p class="download-status" role="status" data-download-status></p>
         </div>
-        <div class="hero-photo"><img src="/sierra.webp" alt="An illustrated view of sunlit granite peaks above a dark Sierra pine forest" width="1500" height="1000"></div>
+        <div class="hero-art"><div class="hero-photo"><img src="/sierra.webp" alt="An illustrated view of sunlit granite peaks above a dark Sierra pine forest" width="1500" height="1000"></div>
+          <button class="quiet replay" id="replay-gift" type="button" hidden>Replay the gift opening <span aria-hidden="true">↺</span></button>
+        </div>
+      </section>
+      <section class="how" aria-labelledby="features-title">
+        <h2 id="features-title">What’s behind the tutor?</h2>
+        <div class="how-grid">
+          <article><h3>Passages you can check</h3><p>A retrieval-augmented generation (RAG) agent searches all 28 chapters and the glossary. Each book citation opens the section in your edition.</p></article>
+          <article><h3>Figures you can follow</h3><p>See the book’s diagrams alongside the text. Selected lessons add animations, from tracing a contour interval to following the working end of a knot.</p></article>
+          <article><h3>A notebook you control</h3><p>Your EPUB and notebook stay on your computer. The tutor asks before saving a goal, gear list, practice note or quiz result.</p></article>
+          <article><h3>Your usual chat</h3><p>Use the tutor from Claude, Codex, ChatGPT or Cursor. Your app receives the passages and notes you ask it to retrieve.</p></article>
+        </div>
+      </section>
+      <section class="sample-lesson" id="sample" aria-labelledby="sample-title">
+        <div class="sample-copy">
+          <p class="eyebrow">Try it in your chat</p>
+          <h2 id="sample-title">Read a contour map</h2>
+          <blockquote id="map-prompt">Use Ian’s Alpine Guide to teach me about contour intervals. If the tools aren’t connected, follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and ask where I saved my EPUB if you need it. Check the edition with guide_status. Call ask_guide with “What is a contour interval?” Start the local reader if needed. Show me the cited passage and its figure, then use get_lessons to find the contour animation. Ask me how much elevation I’d gain crossing two lines uphill. Wait for my answer and ask before saving anything.</blockquote>
+          <div class="copy-actions"><button class="primary" type="button" data-copy-from="map-prompt" hidden>Copy map prompt</button><span role="status"></span></div>
+        </div>
+        <figure class="sample-figure">
+          <video controls playsinline preload="none" width="740" height="520" poster="/contour-preview.png" src="/contour-preview.mp4" aria-label="A hill seen from above. Each successive contour is 20 metres higher."></video>
+          <figcaption>Preview of the contour animation your agent can show you.</figcaption>
+        </figure>
       </section>
       <section id="agent-setup" class="agent-setup" aria-labelledby="agent-title">
         <div class="agent-intro" id="preview">
-          <h2 id="agent-title">Open your usual chat.</h2>
-          <p>Paste this message into Claude, Codex, ChatGPT or Cursor on your study computer. When it asks for the book, give it the path to your EPUB. Keep the link on your gift card private.</p>
-          <details><summary>Using ChatGPT on the web?</summary><p>You’ll run setup on your computer. To connect your AI tutor, your workspace needs custom MCP connections and a secure tunnel.</p></details>
+          <h2 id="agent-title">Connect the tutor to your chat</h2>
+          <ol class="setup-steps">
+            <li><strong>Save your ebook.</strong>
+              <p data-card-instructions>Scan the QR code on Hope’s printed card and tap <b>Download your book</b>. No sign-in needed. If you’re on your phone, send the EPUB to your study computer.</p>
+              <p data-card-unlocked hidden>Your card has unlocked the book. Save the EPUB on your study computer, or send it there from your phone.</p>
+              <button class="primary" data-download-book type="button" hidden>Download your book <span aria-hidden="true">↓</span></button>
+              <p class="download-status" role="status" data-download-status></p>
+              <noscript>Turn on JavaScript to unlock the download from your printed card.</noscript>
+            </li>
+            <li><strong>Connect your chat.</strong><p>Paste the setup message into your app. If it asks where the EPUB is, give it the local file path. Keep the QR link on your card private.</p></li>
+            <li><strong>Ask your first question.</strong><p>The app runs <code>guide_status</code> to confirm the 10th edition is loaded, then looks up “What is a bight?” It brings the answer and glossary link back to your chat. Ask your next question in that same conversation.</p></li>
+          </ol>
+          <details><summary>Using ChatGPT on the web?</summary><p>Your workspace needs custom MCP connections and a secure tunnel to the computer holding your book.</p></details>
           <a class="inline-link" href="/setup">Setup instructions for each app →</a>
         </div>
-        <div class="agent-prompt"><label for="setup-prompt">Message to paste into chat</label>
-          <textarea id="setup-prompt" readonly spellcheck="false" rows="8">Help me connect Ian’s Alpine Guide to this chat. Follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and use https://github.com/hopetambala/ians-alpine-guide-rag-agent. I have the tenth-edition EPUB. Ask where I saved it. Once connected, call guide_status, then ask what I’d like to learn. Link the passage you use and show me a figure or animation when it helps. Ask before saving anything about me.</textarea>
-          <div class="copy-actions"><button id="copy-prompt" type="button" class="primary" hidden>Copy message</button><span id="copy-status" role="status"></span></div>
+        <div class="agent-prompt"><label for="setup-prompt">The setup message</label>
+          <textarea id="setup-prompt" readonly spellcheck="false" rows="8">Help me set up Ian’s Alpine Guide in this chat. The instructions are at https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and the project is at https://github.com/hopetambala/ians-alpine-guide-rag-agent. Check whether my book is already loaded. If you need the EPUB, ask where I saved it. Once connected, call guide_status to check the edition. Use ask_guide to answer “What is a bight?” Show me the answer in this chat with the reading link. Start the local reader if needed for citations and figures. Ask before saving anything about me.</textarea>
+          <p class="path-hint">When asked for a path, use your file’s location, for example <code>~/Downloads/Freedom-of-the-Hills-10th-Edition.epub</code>.</p>
+          <div class="copy-actions"><button id="copy-prompt" data-copy-from="setup-prompt" type="button" class="primary" hidden>Copy setup message</button><span id="copy-status" role="status"></span></div>
+        </div>
+      </section>
+      <section id="study-prompts" class="how" aria-labelledby="study-title">
+        <h2 id="study-title">Keep studying in the same chat</h2>
+        <div class="how-grid">
+          <article><h3>Your next lesson</h3><p id="next-prompt">Use Ian’s Alpine Guide to find my next lesson. Show me the reading, ask me one quiz question and wait for my answer. Ask before saving my result.</p><div class="copy-actions"><button type="button" data-copy-from="next-prompt" hidden>Copy lesson prompt</button><span role="status"></span></div></article>
+          <article><h3>Prepare for class</h3><p id="course-prompt">Use Ian’s Alpine Guide to compare the Wilderness Travel Course and International Alpine Guides study paths. Link each course’s equipment requirements, then ask which course I want to study for.</p><div class="copy-actions"><button type="button" data-copy-from="course-prompt" hidden>Copy course prompt</button><span role="status"></span></div></article>
+          <article><h3>Practice with the cord</h3><p id="practice-prompt">Use Ian’s Alpine Guide to find a desk exercise for my green cord. Link the reading and show me the animation if there is one. Ask before adding the cord or my practice notes to my notebook.</p><div class="copy-actions"><button type="button" data-copy-from="practice-prompt" hidden>Copy practice prompt</button><span role="status"></span></div></article>
+          <article><h3>Read an advisory</h3><p id="area-prompt">Use Ian’s Alpine Guide to list its supported study areas. Wait for me to choose one, then show me its official advisories, who issued them and when they apply.</p><div class="copy-actions"><button type="button" data-copy-from="area-prompt" hidden>Copy advisory prompt</button><span role="status"></span></div></article>
         </div>
       </section>
       <!-- interactive-desk:begin -->
-      <section id="path" class="home-section"><div class="section-head"><h2>Your learning path</h2><span id="progress" role="status"></span></div>
+      <div id="local-desk" hidden>
+      <section id="path" class="home-section"><div class="section-head"><h2>Lessons</h2><span id="progress" role="status"></span></div>
         <div class="course"><nav id="lessons" aria-label="Choose a lesson"></nav><article class="lesson" id="lesson"><p>Loading lessons…</p></article></div>
       </section>
-      <div class="spread"><section id="desk"><h2>Ask your AI tutor</h2><p class="status" id="status" role="status">Checking the collection…</p>
-        <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask the guide <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Try a question</button></div></form>
+      <div class="spread"><section id="desk"><h2>Ask about the book</h2><p class="status" id="status" role="status">Checking which book is loaded…</p>
+        <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask question <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Use an example</button></div></form>
         <div id="answer" aria-live="polite"></div></section>
-        <aside id="agents"><h2>Your local connection</h2><p>Your connected chat can open these same readings and resume a saved review.</p>
-          <a class="resource" href="#agent-setup">Get the setup prompt <span aria-hidden="true">↑</span></a>
-          <details><summary>Instructions for a local HTTP agent</summary><blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a knowledge check.</blockquote>
+        <aside id="agents"><h2>Study in your chat app</h2><p>Once your chat is connected, you can ask about a passage there or return to a question you saved for review.</p>
+          <a class="resource" href="#agent-setup">Find the setup message <span aria-hidden="true">↑</span></a>
+          <details><summary>Connect an app over HTTP</summary><blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a quiz result.</blockquote>
             <a class="resource" href="/llms.txt">Agent instructions ↗</a><a class="resource" href="/openapi.json">API schema ↗</a>
           </details>
         </aside>
       </div>
-      <!-- interactive-desk:end -->
+
 
       <section class="next-stops" aria-label="Prepare for class">
-        <a href="/course-prep"><h2>Prepare for class <span aria-hidden="true">↗</span></h2><p>See how home study connects to the Wilderness Travel Course and International Alpine Guides.</p></a>
-        <a href="/companion"><h2>Your companion <span aria-hidden="true">↗</span></h2><p>Keep your gear inventory, practice notes, goals, and official trip sources together.</p></a>
+        <a href="/course-prep"><h2>Prepare for class <span aria-hidden="true">↗</span></h2><p>Find readings for the Wilderness Travel Course or the introductory course from International Alpine Guides.</p></a>
+        <a href="/companion"><h2>Field notebook <span aria-hidden="true">↗</span></h2><p>List your gear, jot down what you practiced, or look up a forecast for your study area.</p></a>
       </section>
+      </div>
+      <!-- interactive-desk:end -->
     </main>
-    <footer class="site-foot"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Ian’s Alpine Guide</span><span>For off-mountain study. Take practical skills to a qualified instructor.</span></footer>
+    <footer class="site-foot"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Ian’s Alpine Guide</span><span>For off-mountain study. Learn rope work, navigation and rescue in the field with a qualified instructor.</span></footer>
   </div>
 </body>
 </html>

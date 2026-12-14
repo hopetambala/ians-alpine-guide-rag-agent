@@ -43,15 +43,15 @@ def _suggestion(goal, equipment, practice):
     latest = practice[0]["topic"] if practice else None
     if goal == "wtc":
         if latest == "navigation":
-            return dict(lesson_id="pack-essentials", topic="packing", basis="Your WTC goal and latest navigation entry",
+            return dict(lesson_id="pack-essentials", topic="packing", basis="You’re preparing for WTC and just practiced navigation.",
                         prompt="Sort a sample day-pack list by purpose. Pick one choice to discuss with your WTC group.")
         if "compass" in categories:
-            return dict(lesson_id="compass-north", topic="navigation", basis="Your WTC goal and confirmed compass",
+            return dict(lesson_id="compass-north", topic="navigation", basis="You’re preparing for WTC and have a compass.",
                         prompt="Find the direction-of-travel marking on your compass using its manual. Write one question about it for class.")
         return dict(lesson_id="map-contours", topic="navigation", basis="Your Wilderness Travel Course goal",
                     prompt="On a paper or digital map, find the contour interval in the legend. Compare two slopes on paper.")
     if "practice-cord" in categories and latest != "cord":
-        return dict(lesson_id="cord-vocabulary", topic="cord", basis="Your confirmed practice cord",
+        return dict(lesson_id="cord-vocabulary", topic="cord", basis="You listed a practice cord in your notebook.",
                     prompt="With the cord loose on a table, identify the working end, standing end, and a bight. Sketch and label them.")
     if goal == "iag":
         return dict(lesson_id="field-experience", topic="field-experience", basis="Your International Alpine Guides goal",
@@ -61,7 +61,7 @@ def _suggestion(goal, equipment, practice):
                     prompt="Find the contour interval on a map. Pick two places and describe how their contour spacing differs.")
     if latest == "cord":
         return dict(lesson_id="instructor-prep", topic="other", basis="Your latest cord vocabulary entry",
-                    prompt="Write one question from your cord exercise that you want an instructor to observe in class.")
+                    prompt="Think back to your cord exercise. What would you like an instructor to watch you do?")
     return dict(lesson_id="first-steps", topic="other", basis="General study",
                 prompt="Choose a skill to read about and a question to take to supervised practice.")
 
