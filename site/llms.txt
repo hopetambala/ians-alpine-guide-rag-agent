@@ -22,6 +22,14 @@ returned lesson for the next check. On HTTP 409, fetch lessons again and present
 the current question before submitting a new choice. A correct saved follow-up
 resolves that review. Quiz progress records study, not field competence.
 
+To begin teaching, ask "Start my lesson". Share its explanation, reading and desk
+activity. Ask one question from lesson.review or the lesson's initial check. Grade
+through /api/check, then offer the recommended lesson after a saved result.
+
+For a follow-up such as "Can you give me an example?", include the context object
+from the previous answer in this conversation. Read figure.url on the same local
+desk. The context and source locations are tied to this edition revision.
+
 For a textbook question send POST /api/ask with {"question":"What is a bight?"}.
 A lesson result recommends a curriculum activity and its reading. An answered result contains claims, each citing IDs from this response. For an
 evidence_only result, use only the excerpts that support your explanation. For

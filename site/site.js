@@ -6,7 +6,9 @@ function showBookmarkedDesk() {
 showBookmarkedDesk()
 window.addEventListener("hashchange", showBookmarkedDesk)
 const question = element("question")
-const answer = element("answer")
+const transcript = element("answer")
+let context = null
+let asking = false
 function append(parent, tag, text) {
   const node = document.createElement(tag)
   node.textContent = text
@@ -38,7 +40,11 @@ async function initialize() {
       book: "Imported PDF · Edition unverified"}
     element("status").textContent = names[corpus.kind] + (corpus.kind === "empty" ? "" :
       (model ? " · Local model enabled" : " · Answers show matching passages"))
-    if (corpus.format === "epub") element("status").textContent = corpus.chapters + " chapters · 10th edition · Private EPUB"
+    if (corpus.format === "epub") {
+      element("status").textContent = corpus.chapters + " chapters · 10th edition · " +
+        (model ? "On-device tutor" : "Book passages and guided lessons")
+      element("start-session").hidden = false
+    }
     if (corpus.kind === "demo") example = "How did Ian store his notebook?"
     element("example").hidden = corpus.kind === "empty"
   } catch {
@@ -49,16 +55,30 @@ element("example").addEventListener("click", () => {
   question.value = example
   question.focus()
 })
+function askTutor(prompt) {
+  if (asking) return
+  question.value = prompt
+  element("ask").requestSubmit()
+}
+element("start-session").onclick = () => askTutor("Start my lesson")
 element("ask").addEventListener("submit", async (event) => {
   event.preventDefault()
+  if (asking) return
+  asking = true
+  const prompt = question.value.trim()
+  const turn = append(transcript, "article", "")
+  append(turn, "h3", prompt)
+  const answer = append(turn, "div", "Looking up the reading…")
   element("submit").disabled = true
-  answer.textContent = "Looking up passages…"
+  turn.scrollIntoView({block:"nearest"})
   try {
     const response = await fetch("/api/ask", {method: "POST",
-      headers: {"Content-Type":"application/json"}, body: JSON.stringify({question: question.value})})
+      headers: {"Content-Type":"application/json"}, body: JSON.stringify({question: prompt, context})})
     const data = await response.json()
     if (!response.ok) throw Error(data.error || "Request failed.")
-    const headings = {lesson:"Recommended lesson", empty:"Add a book to get started", insufficient_evidence:"No clear answer in the readings",
+    context = data.context || null
+    if (question.value.trim() === prompt) question.value = ""
+    const headings = {lesson:"Your lesson", empty:"Add a book to get started", insufficient_evidence:"No clear answer in the readings",
       evidence_only:"Passages from the reading", answered:"Answer"}
     answer.replaceChildren()
     append(answer, "h3", headings[data.status])
@@ -78,6 +98,7 @@ element("ask").addEventListener("submit", async (event) => {
     }
     if (!data.notice && data.status === "insufficient_evidence") append(answer, "p", "Try a narrower question using terms from the text.")
     for (const claim of data.claims) append(answer, "p", claim.text + " [" + claim.sources.join(", ") + "]")
+    if (data.figure) showVisual(answer, data.figure)
     showVisual(answer, data.visual || data.lesson?.visual)
     for (const source of data.sources) {
       const block = append(answer, "blockquote", source.source_type === "provider" && data.claims.length ? "" : source.excerpt)
@@ -89,9 +110,26 @@ element("ask").addEventListener("submit", async (event) => {
       const label = source.page_label && source.page_label !== String(source.pdf_page) ? " · label " + source.page_label : ""
       append(block, "cite", source.id + " · " + data.corpus.title + " · " + location + " " + source.pdf_page + label)
     }
+    if (data.lesson?.reading) {
+      append(answer, "h4", "Try it at your desk")
+      append(answer, "p", data.lesson.activity)
+      addQuiz(answer, data.lesson, data.corpus.revision)
+    } else if (data.study_lesson) {
+      const button = append(answer, "button", "Practice · " + data.study_lesson.title)
+      button.className = "text-button"
+      button.onclick = () => askTutor("Teach me " + data.study_lesson.title)
+    }
+    if (context) {
+      const more = append(answer, "button", "Give me an example")
+      more.className = "text-button"
+      const reading = context
+      more.onclick = () => { if (!asking) { context = reading; askTutor("Can you give me an example?") } }
+    }
   } catch (error) {
+    context = null
     answer.textContent = "The guide couldn’t answer this question. " + error.message
   } finally {
+    asking = false
     element("submit").disabled = false
   }
 })
@@ -134,7 +172,6 @@ function showLesson(id) {
     append(panel, "p", "Import the tenth-edition EPUB to open this reading and its quiz.")
     return
   }
-  const quiz = lesson.review || lesson
   if (lesson.review) append(panel, "p", "You saved this concept for review. Reread the section, then try a different question about " + quiz.concept.toLowerCase() + ".")
   const reading = append(panel, "a", (lesson.review ? "Reopen “" : "Read “") + lesson.section + "” ↗")
   reading.href = lesson.reading
@@ -146,11 +183,15 @@ function showLesson(id) {
   const ask = append(panel, "button", "Discuss this reading")
   ask.className = "text-button"
   ask.onclick = () => {
-    question.value = lesson.prompt
-    question.focus()
-    element("ask").requestSubmit()
+    askTutor("Teach me " + lesson.title)
   }
-  const form = append(panel, "form", "")
+  addQuiz(panel, lesson, course.revision)
+}
+
+function addQuiz(parent, lesson, revision) {
+  const quiz = lesson.review || lesson
+  const id = lesson.id
+  const form = append(parent, "form", "")
   const group = append(form, "fieldset", "")
   append(group, "legend", quiz.question)
   for (const [index, option] of quiz.options.entries()) {
@@ -175,28 +216,37 @@ function showLesson(id) {
       const response = await fetch("/api/check", {method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({lesson:id, choice:Number(new FormData(form).get("choice")), save:save.checked,
           remember_miss:save.checked, question_id:quiz.question_id || "initial",
-          memory_version:lesson.memory_version, revision:course.revision})})
+          memory_version:lesson.memory_version, revision})})
       const data = await response.json()
       if (!response.ok) throw Error(data.error || "Could not check the answer")
       if (data.saved) {
-        course.lessons[course.lessons.findIndex(item => item.id === id)] = data.lesson
-        if (active === id) {
-          showLesson(id)
-          const updated = panel.querySelector(".feedback")
-          const outcome = !data.correct ? " A follow-up question is saved for review."
-            : lesson.review ? " Review completed." : " Quiz result saved."
-          updated.textContent = data.feedback + outcome
-          if (!data.correct) {
-            updated.append(" ")
-            const revisit = append(updated, "a", "Reopen the reading ↗")
-            Object.assign(revisit, {href:data.lesson.reading, target:"_blank", rel:"noopener"})
-          }
-          updated.tabIndex = -1
-          updated.focus()
-          return
+        await loadPath()
+        const notice = parent === panel ? append(panel, "p", "") : feedback
+        notice.textContent = data.feedback + (data.correct ? " Quiz result saved." : " Saved for review.")
+        if (parent !== panel) {
+          form.querySelector("fieldset").disabled = true
+          submit.hidden = true
         }
+        if (course?.recommended_lesson) {
+          const next = append(notice, "button", data.correct ? "Continue studying →" : "Review this concept →")
+          next.className = "text-button"
+          next.type = "button"
+          next.onclick = () => askTutor(data.correct ? "Start my lesson" : "Teach me " + lesson.title)
+        }
+        return
       }
       feedback.textContent = data.feedback
+      if (data.correct && course?.revision === revision) {
+        const position = course.pathway.indexOf(id)
+        const nextId = position >= 0 && course.pathway[position + 1]
+        const nextLesson = course.lessons.find(item => item.id === nextId && item.reading)
+        if (nextLesson) {
+          const next = append(feedback, "button", "Continue to " + nextLesson.title + " →")
+          next.className = "text-button"
+          next.type = "button"
+          next.onclick = () => askTutor("Teach me " + nextLesson.title)
+        }
+      }
     } catch (error) {
       feedback.textContent = error.message
     } finally { submit.disabled = false }

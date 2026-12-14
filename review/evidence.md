@@ -6,7 +6,7 @@ The inventory identifies who can answer different questions. Course organizers p
 
 ## Can Ian use the tutor for a study session?
 
-On December 14, 2026, **23 of 23 scenarios passed** against Ian’s indexed tenth-edition EPUB (revision `21b11f258801044a`). It made zero model calls. [Runnable scenarios](study_eval.py)
+On December 14, 2026, **24 of 24 generator-off scenarios passed** against Ian’s indexed tenth-edition EPUB (revision `21b11f258801044a`). The same study suite with the Mac’s on-device model enabled passed 25 of 25 scenarios, including an additional check for generated, cited explanations in the opening lesson and a navigation question. The contour follow-up checks an authored worked example and opens the cited book figure. These counts refer to scripted scenarios. [Runnable scenarios](study_eval.py)
 
 The gift-card question returned a supported definition of *bight* and a reading link that opened the glossary entry. The contour-interval reading opened with a working figure. All 13 WTC and 11 IAG course reading links opened their assigned sections. An unsaved quiz left the first lesson active, and a saved pass advanced the recommendation. The tutor rejected gear and practice-note edits without consent. The tested field decisions, mixed course/technique request, and emergency prompt reached their expected handoffs.
 
@@ -18,11 +18,12 @@ With the dependencies in `requirements-mcp.txt` installed, run from the reposito
 
 ```sh
 .venv/bin/python -m review.study_eval
+.venv/bin/python -m review.study_eval --model apple-local
 ```
 
 Without the EPUB, use `.venv/bin/python -m review.study_eval --demo`. All 16 demo scenarios passed. The command prints each failed expectation and exits with status 1 if any scenario misses.
 
-The runner scripts the desktop MCP calls a chat would make and scores the returned evidence, reading links, handoffs and saved state. Results apply to these prompts, lexical retrieval and the generator-off configuration. Chat-app tool selection, final chat wording and learning retention need separate observation. The advisory scenarios check routing, supported areas and rejection of an unspecified location. Publisher payloads and expiry have separate fixture tests. [Advisory tests](../tests/test_live_sources.py)
+The runner scripts the desktop MCP calls a chat would make and scores the returned evidence, reading links, handoffs and saved state. Results apply to these prompts and lexical retrieval. Only the model-enabled run exercises local generation. Chat-app tool selection, final chat wording and learning retention need separate observation. The advisory scenarios check routing, supported areas and rejection of an unspecified location. Publisher payloads and expiry have separate fixture tests. [Advisory tests](../tests/test_live_sources.py)
 
 ## Reproduce the retrieval comparison
 

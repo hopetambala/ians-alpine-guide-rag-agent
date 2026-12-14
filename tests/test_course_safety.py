@@ -113,6 +113,19 @@ class CourseSafetyTest(unittest.TestCase):
         for source in pointer["sources"]:
             self.assertEqual(source["excerpt"], "")
 
+    def test_model_rewrite_requires_verification_against_original_question(self):
+        with self.db:
+            self.db.execute("UPDATE sections SET chapter='5. Navigation and Communication' WHERE heading='Map notes'")
+        question = "Which markings convey heights?"
+        with patch("guide.research_query", return_value="contour interval") as lookup:
+            with patch("guide.explain", side_effect=ValueError("unsupported")) as verify:
+                result = ask(self.db, question, "fixture")
+            self.assertEqual((result["retrieval_attempts"], result["status"], result["sources"]),
+                             (2, "insufficient_evidence", []))
+            self.assertNotIn("context", result)
+            self.assertEqual(verify.call_args.args[1], question)
+            lookup.assert_called_once_with("fixture", question)
+
     def test_model_cannot_strip_a_qualifier_or_add_an_unsupporting_citation(self):
         for claim in [
             {"text": "label can be misleading.", "sources": ["S1"]},

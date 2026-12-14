@@ -73,7 +73,7 @@ class CoursePathTest(unittest.TestCase):
         graded = check(self.db, payload)
         self.assertFalse(graded["correct"])
         self.assertEqual(learning_path(self.db, self.corpus, "wtc")["recommended_lesson"], "compass-north")
-        self.assertEqual(learning_path(self.db, self.corpus, "general")["recommended_lesson"], "first-steps")
+        self.assertEqual(learning_path(self.db, self.corpus, "general")["recommended_lesson"], "compass-north")
         followup = graded["lesson"]["review"]["question_id"]
         correct = REVIEW["compass-north"][2][0][2]
         self.assertTrue(check(self.db, dict(payload, choice=correct, question_id=followup, memory_version=1))["correct"])

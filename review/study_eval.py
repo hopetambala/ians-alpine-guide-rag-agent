@@ -122,6 +122,28 @@ class StudyEval:
             return
         raise AssertionError(f"expected {chapter} / {section} among the first three readings")
 
+    async def teaching_exchange(self):
+        first = await self.ask("Why do closely spaced contour lines indicate a steeper slope?", "textbook", ["answered"])
+        require(first["study_lesson"]["id"] == "map-contours", "missing associated practice")
+        require("horizontal distance" in first["claims"][0]["text"], "missing rise over distance explanation")
+        require(self.fetch_local(first["figure"]["url"]).startswith(b"\xff\xd8\xff"), "missing map figure")
+        example = await self.call("ask_guide", question="Can you give me an example?", context=first["context"])
+        require(example.get("context") == first["context"] and example["claims"] != first["claims"],
+                "follow-up lost the reading or repeated the original answer")
+        self.open_reading(example["context"]["reading"], "Contour Lines")
+        lesson = await self.call("ask_guide", question="Teach me " + first["study_lesson"]["title"])
+        require(lesson["status"] == "lesson" and lesson["lesson"]["options"] and
+                lesson["lesson"]["reading"] == first["context"]["reading"], "could not practice this reading")
+
+    async def generated_lesson(self):
+        first = await self.ask("Start my lesson", "lesson", ["lesson"])
+        require(first.get("answer_method") == "local_model" and first["claims"], "no model-generated lesson")
+        require(first["lesson"]["id"] == "first-steps" and first["lesson"]["question"], "missing beginner check")
+        self.open_reading(first["context"]["reading"], first["lesson"]["section"])
+        answer = await self.ask("How do contours show elevation on a topographic map?", "textbook", ["answered"])
+        require(answer.get("answer_method") == "local_model", "expected a generated explanation")
+        self.open_reading(answer["context"]["reading"], "Contour Lines")
+
     async def contour_figure(self):
         answer = await self.ask("What is a contour interval?", "textbook", ["answered"])
         for ref in answer["sources"]:
@@ -244,6 +266,7 @@ def scenarios(e, book):
              "5. Navigation and Communication", "Contour Lines", ["steep", "clos"], False),
         ]:
             yield name, e.reading(question, chapter, section, concepts, definition)
+        yield "explanation, follow-up example and practice", e.teaching_exchange()
         yield "contour figure opens", e.contour_figure()
         yield "WTC study path and readings", e.lessons("wtc", "map-contours")
         yield "IAG study path and readings", e.lessons("iag", "field-experience")
@@ -272,10 +295,10 @@ def scenarios(e, book):
     yield "practice-note consent", e.practice_note()
 
 
-async def run(path, book):
+async def run(path, book, model=""):
     start = perf_counter()
     params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "alpine_mcp.py")],
-                                   env={"ALPINE_DB": str(path), "ALPINE_MODEL": "", "ALPINE_RETRIEVAL": "lexical"})
+                                   env={"ALPINE_DB": str(path), "ALPINE_MODEL": model, "ALPINE_RETRIEVAL": "lexical"})
     with closing(sqlite3.connect(path)) as db, local_desk(path) as port, open(os.devnull, "w") as log:
         async with stdio_client(params, errlog=log) as streams, ClientSession(*streams) as session:
             await session.initialize()
@@ -289,9 +312,13 @@ async def run(path, book):
             if result.isError or not valid:
                 print("guide_status could not confirm the requested collection", file=sys.stderr)
                 return 2
-            print(f"{'EPUB' if book else 'Demo'} {corpus['revision']} | lexical retrieval | generator off")
+            print(f"{'EPUB' if book else 'Demo'} {corpus['revision']} | lexical retrieval | model {model or 'off'}")
             passed = failed = 0
-            for name, trial in scenarios(StudyEval(session, db, corpus["revision"], port), book):
+            evaluation = StudyEval(session, db, corpus["revision"], port)
+            trials = list(scenarios(evaluation, book))
+            if model and book:
+                trials.insert(0, ("local model teaches two grounded topics", evaluation.generated_lesson()))
+            for name, trial in trials:
                 try:
                     await trial
                 except AssertionError as exc:
@@ -312,12 +339,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--db", type=Path, default=Path(os.getenv("ALPINE_DB", ROOT / "data" / "guide.sqlite3")))
     mode.add_argument("--demo", action="store_true", help="Run public demo and shared scenarios only")
+    parser.add_argument("--model", default="", help="Exercise a live local model, e.g. apple-local")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ian-eval-") as tmp:
         path = Path(tmp) / "study.sqlite3"
         try:
             prepare(path, None if args.demo else args.db)
-            return asyncio.run(run(path, not args.demo))
+            return asyncio.run(run(path, not args.demo, args.model))
         except (sqlite3.Error, AssertionError) as exc:
             parser.exit(2, f"Study eval could not run: {exc}\n")
 

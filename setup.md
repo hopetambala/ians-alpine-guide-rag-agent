@@ -31,7 +31,7 @@ Look for the tenth-edition title and `"format": "epub"`. If that edition is alre
 .venv/bin/python alpine.py ask "What is a bight?"
 ```
 
-The answer should cite the glossary entry. Your chat app starts the MCP adapter itself. Anyone you share this connection with can access your study record. Tool responses, including any requested book excerpts and notes, enter the connected chat. To open clickable readings with the figures, also run `.venv/bin/python alpine.py serve` in a second terminal. The reader opens on the computer that holds the book. [Local study desk](http://127.0.0.1:8741/)
+The answer should cite the glossary entry. Your chat app starts the MCP adapter itself. Anyone you share this connection with can access your study record. Tool responses, including any requested book excerpts and notes, enter the connected chat. To open clickable readings with the figures, also run `.venv/bin/python alpine.py serve` in a second terminal. The reader opens on the computer that holds the book. [Local study desk](http://127.0.0.1:8741/#desk)
 
 ## Claude Code
 

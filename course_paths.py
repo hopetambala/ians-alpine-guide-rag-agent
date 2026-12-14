@@ -39,7 +39,8 @@ PROVIDERS = {
 }
 
 PATHS = {
-    "general": ("first-steps", "cord-vocabulary", "instructor-prep"),
+    "general": ("first-steps", "cord-vocabulary", "map-contours", "compass-north", "pack-essentials",
+                "camp-plan", "meal-plan", "field-experience", "bulletin-reading", "instructor-prep"),
     "wtc": ("first-steps", "map-contours", "compass-north", "pack-essentials", "camp-plan",
             "meal-plan", "water-treatment", "emergency-shelter", "first-aid-prep",
             "field-experience", "bulletin-reading", "wtc-snow", "instructor-prep"),
@@ -86,7 +87,7 @@ def ensure_schema(db):
     db.execute("""CREATE TABLE IF NOT EXISTS curriculum_relations (
         lesson TEXT NOT NULL, relation TEXT NOT NULL, target TEXT NOT NULL,
         PRIMARY KEY (lesson, relation, target))""")
-    if db.execute("SELECT 1 FROM curriculum_version WHERE id=3").fetchone() is None:
+    if db.execute("SELECT 1 FROM curriculum_version WHERE id=4").fetchone() is None:
         from curriculum import LESSONS, REVIEW
 
         db.execute("DELETE FROM curriculum_edges")
@@ -104,7 +105,7 @@ def ensure_schema(db):
                 relationships.append((key, "field_followup", "instructor"))
         db.executemany("INSERT INTO curriculum_relations VALUES (?,?,?)", relationships)
         db.execute("DELETE FROM curriculum_version")
-        db.execute("INSERT INTO curriculum_version VALUES (3)")
+        db.execute("INSERT INTO curriculum_version VALUES (4)")
 
 
 def edges_for(db):

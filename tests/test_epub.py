@@ -191,6 +191,21 @@ class EpubTest(unittest.TestCase):
         head, _, content = output.getvalue().partition(b"\r\n\r\n")
         return int(head.split()[1]), content
 
+    def test_http_followup_uses_only_the_current_conversations_reading(self):
+        def submit(**payload):
+            code, body = self.request("/api/ask", payload)
+            self.assertEqual(code, 200)
+            return json.loads(body)
+        original = submit(question="paper map")
+        prompt = "Can you give me an example?"
+        followup = submit(question=prompt, context=original["context"])
+        self.assertEqual(followup["sources"][0]["section"], "Map notes")
+        self.assertEqual(submit(question=prompt)["sources"], [])
+        stale = dict(original["context"], reading="/read/0000000000000000/1")
+        self.assertEqual(submit(question=prompt, context=stale)["sources"], [])
+        self.assertEqual(submit(question="How do I rappel?", context=original["context"])["route"], "field_technique")
+        self.assertEqual(self.request("/api/ask", {"question": prompt, "context": []})[0], 400)
+
     def test_http_lesson_to_reader_to_quiz(self):
         code, body = self.request("/api/lessons")
         self.assertEqual(code, 200)

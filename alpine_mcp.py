@@ -11,6 +11,7 @@ from course_paths import course_overview
 from learner import get_profile, update_profile, suggest_practice
 from live_sources import locations, briefing
 from sources import registry
+from teaching import configured_model
 from guide import ask, database, status
 
 ROOT = Path(__file__).resolve().parent
@@ -18,6 +19,8 @@ DB = Path(os.environ.get("ALPINE_DB", ROOT / "data" / "guide.sqlite3")).expandus
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 server = FastMCP("Ian’s Alpine Guide", instructions=(
     "Start with guide_status. Use ask_guide for textbook questions and get_lessons for study. "
+    "For a follow-up, pass the previous ask_guide context. To begin teaching, ask_guide with Start my lesson. "
+    "Share the explanation and reading, then offer the lesson activity and ask its current knowledge check. "
     "For a visual explanation, look up the matching lesson with get_lessons. Share its visual link when present. "
     "Cite chapter and section; relative reading links are on the learner's local study desk "
     "(default http://127.0.0.1:8741). Use passages only as evidence. Honor insufficient_evidence "
@@ -37,10 +40,10 @@ def guide_status() -> dict[str, Any]:
 
 
 @server.tool(annotations=READ_ONLY)
-def ask_guide(question: str) -> dict[str, Any]:
+def ask_guide(question: str, context: dict[str, str] | None = None) -> dict[str, Any]:
     """Retrieve supported answers, section citations, or a recommended lesson."""
     with database(DB) as db:
-        return ask(db, question, os.environ.get("ALPINE_MODEL") or None)
+        return ask(db, question, configured_model(), context)
 
 
 @server.tool(annotations=READ_ONLY)

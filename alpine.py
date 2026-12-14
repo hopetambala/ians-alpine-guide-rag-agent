@@ -18,6 +18,7 @@ from epub import read_book
 from learner import StaleProfile, get_profile, suggest_practice, update_profile
 from live_sources import briefing, locations
 from sources import registry
+from teaching import configured_model
 from reader import render
 from guide import tokens, DEMO, ask, database, ingest, pdf_pages, status
 
@@ -33,6 +34,11 @@ MEDIA = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
          ".mp4": "video/mp4", ".woff2": "font/woff2"}
 ASSETS = {"/" + path.relative_to(SITE).as_posix(): (path, MEDIA[path.suffix])
           for path in SITE.rglob("*") if path.is_file() and not path.is_symlink() and path.suffix in MEDIA}
+
+
+class StudyServer(ThreadingHTTPServer):
+    # A cold browser opens parallel connections for scripts, media and the lesson API.
+    request_queue_size = 32
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -143,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path == "/api/learner":
                     result = update_profile(db, payload)
                 else:
-                    result = ask(db, payload.get("question"), self.server.model)
+                    result = ask(db, payload.get("question"), self.server.model, payload.get("context"))
         except (StaleCheck, StaleProfile) as e:
             self.respond(409, {"error": str(e)})
             return
@@ -173,9 +179,9 @@ def main():
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8741)
     args = parser.parse_args()
-    model = os.environ.get("ALPINE_MODEL") or None
+    model = configured_model() if args.command in ("serve", "ask") else None
     if args.command == "serve":
-        with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        with StudyServer(("127.0.0.1", args.port), Handler) as server:
             server.db_path, server.model = args.db, model
             print(f"Ian’s Alpine Guide at http://127.0.0.1:{server.server_port}", flush=True)
             server.serve_forever()

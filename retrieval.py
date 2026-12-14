@@ -53,7 +53,7 @@ def build_profiles(db):
 ALIASES = {"rope ends": "working standing end", "map reading": "navigation map",
            "clothes": "clothing layers", "physical fitness": "conditioning physical preparation",
            "gear checklist": "equipment essentials", "rope vocabulary": "knots bends hitches"}
-FILLER = set("difference between differ compare define mean meaning textbook study explains explain beginner using used use mountain mountaineering tell describes distinguish please versus".split())
+FILLER = set("difference between differ compare define mean meaning textbook study explains explain beginner using used use mountain mountaineering tell describes distinguish please versus show more than one kind kinds some really exactly understand help learn learning teaches".split())
 
 
 def ranked(db, terms, mode):
@@ -103,6 +103,8 @@ def corrective_terms(question):
         return ["campsite", "established", "durable", "surfaces"]
     if re.search(r"\b(?:menu|meals?|food)\b", text) and re.search(r"backpack|outing|camp|planning|organize", text):
         return ["menu", "planning", "meals", "food"]
+    if re.search(r"\bcontours?\b", text) and re.search(r"spac|steep|slope|closer|close together", text):
+        return ["contour", "lines", "spaced", "slopes"]
     if re.search(r"\bcontours?\b", text) and re.search(r"elevation|height|topograph", text):
         return ["contour", "lines", "elevation"]
     return []
@@ -125,7 +127,7 @@ def heading_query(question, tokenize):
     return list(dict.fromkeys(tokenize(topic)))[:32]
 
 
-def retrieve(db, question, tokenize, revision, mode="hybrid"):
+def retrieve(db, question, tokenize, revision, mode="hybrid", *, allow_retry=True):
     definition = definition_term(question)
     terms = list(dict.fromkeys(w for w in tokenize(definition or question) if w not in FILLER))[:32]
     if not terms:
@@ -175,6 +177,8 @@ def retrieve(db, question, tokenize, revision, mode="hybrid"):
                 break
         return hits
     first = attempt(terms)
+    if not allow_retry:
+        return first, 1
     title_terms = heading_query(question, tokenize)
     if title_terms:
         return attempt(title_terms, headings_only=True) or first, 2

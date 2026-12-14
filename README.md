@@ -43,6 +43,12 @@ The agent can start the local reader to serve the citations it shares in chat. L
 python3 alpine.py serve
 ```
 
+## Start learning with the book
+
+In your connected chat, say “Use Ian’s Alpine Guide to teach me mountaineering.” Ian starts with a reading, an activity and a knowledge check. His general path covers ten lessons, including map reading, compass vocabulary, packing, camp planning and preparing questions for supervised practice. A saved missed concept comes up for review. Grading works with the save box clear.
+
+For a map lesson, ask “Why do closely spaced contour lines indicate a steeper slope?” Open the figure in chapter 5, then ask “Can you give me an example?” Keep the follow-up in that same chat.
+
 ## Ask your first question
 
 In your connected chat, ask about something you want to understand. For example, “What is a contour interval? Show me the figure in the book.” Ask the agent to explain the figure in chat, link the source, and wait for your next question.
@@ -103,4 +109,4 @@ python3 -m venv .venv
 .venv/bin/python review/probe.py
 ```
 
-The CLI also supports `sources`, `areas`, `advisories mosquito-flat`, `practice` and `course-paths --goal wtc`. To select another database for both the server and the chat adapter, set `ALPINE_DB` to its absolute path. For optional local generation, start Ollama, install a model such as `qwen2.5:3b`, and set `ALPINE_MODEL` to its installed name. If generation fails the evidence checks, the guide returns the retrieved passages.
+The CLI also supports `sources`, `areas`, `advisories mosquito-flat`, `practice` and `course-paths --goal wtc`. To select another database for both the server and the chat adapter, set `ALPINE_DB` to its absolute path. On a Mac with Apple Intelligence available and a Swift toolchain that supports Foundation Models, the desk automatically uses the on-device model. For Ollama, start its local service, install a chat model and set `ALPINE_MODEL` to its installed name before starting the desk or MCP server. Set `ALPINE_MODEL=""` to use authored exercises, definitions and cited passages alone. A failed model check sends Ian back to the reading.

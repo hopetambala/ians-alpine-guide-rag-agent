@@ -7,7 +7,7 @@ LESSONS = [
     dict(id="first-steps", title="Plan your learning", chapter="1. First Steps", section="Technical Knowledge and Skills",
          minutes=5, goal="Identify one skill to discuss with an instructor.",
          activity="Read the section, then write down one thing you can learn from reading and one thing you want someone to watch you do.",
-         prompt="What does the chapter say about technical knowledge and skills?",
+         prompt="What do mountaineers need to learn about packing and navigating without trails?",
          question="What would give you evidence about your own physical technique?",
          options=["Finishing a reading assignment", "Having a qualified instructor observe it", "Recalling a definition"], correct=1,
          feedback="Reading builds vocabulary. An instructor can observe your movements and give you feedback."),
@@ -166,6 +166,9 @@ def check(db, payload):
 
 def lesson_request(question):
     text = question.casefold().strip().rstrip("?.!")
+    for lesson in LESSONS:
+        if text == "teach me " + lesson["title"].casefold():
+            return lesson["id"]
     if re.fullmatch(r"(what (should|can|do) i (study|learn|practice|practise|review)( next)?|what.s my next lesson|next lesson)", text):
         return "next"
     if re.fullmatch(r"(?:what (?:should|can) i (?:practice|practise|learn|study)|give me (?:a |an )?(?:desk |ground.level )?(?:exercise|lesson)) (?:using|with|for) (?:the |my |an? )?(?:accessory |practice )?cord(?: i (?:got|received))?", text):
