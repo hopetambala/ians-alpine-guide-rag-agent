@@ -29,7 +29,7 @@ DOCS = {"/setup": "setup.md", "/readme": "README.md", "/review": "review/course-
 # live outside this tree and are available only through their specific reader/API routes.
 MEDIA = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
          ".json": "application/json", ".txt": "text/plain", ".jpg": "image/jpeg",
-         ".jpeg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2"}
+         ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".png": "image/png", ".woff2": "font/woff2"}
 ASSETS = {"/" + path.relative_to(SITE).as_posix(): (path, MEDIA[path.suffix])
           for path in SITE.rglob("*") if path.is_file() and not path.is_symlink() and path.suffix in MEDIA}
 

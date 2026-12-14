@@ -3,7 +3,7 @@ import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
-from gift_page import COURSE_REVIEW, SETUP, SITE, build
+from gift_page import SETUP, SITE, build
 
 
 class GiftMarkup(HTMLParser):
@@ -17,34 +17,30 @@ class GiftMarkup(HTMLParser):
 
 
 class GiftInvitationTests(unittest.TestCase):
+    def test_panoramic_opening_is_the_default_for_the_printed_card_and_local_desk(self):
+        for page in (build(), (SITE / "index.html").read_text()):
+            body = next(attrs for tag, attrs in GiftMarkup(page).nodes if tag == "body")
+            self.assertEqual(body["data-opening"], "panorama")
+
     def test_local_and_public_pages_lead_with_the_same_agent_handoff(self):
         for page in ((SITE / "index.html").read_text(), build()):
             nodes = GiftMarkup(page).nodes
             hero, handoff = page.split('<section id="agent-setup"', 1)
-            self.assertIn("a standard textbook for beginning mountaineers", hero)
-            self.assertIn("<em>Mountaineering: The Freedom of the Hills</em>, 10th edition", hero)
-            self.assertIn("Hope bought you", hero)
-            self.assertIn("Scan the QR code on your personal printed gift card", hero)
-            self.assertIn("Save it on the computer", hero)
-            self.assertIn("file’s local path", hero)
-            self.assertIn("download the EPUB from my printed gift card. Ask me for its local file path", handoff)
-            book = page.split('<article id="your-book">', 1)[1].split("</article>", 1)[0]
-            self.assertIn("Your gift includes the complete EPUB", book)
-            self.assertIn("Open the file Hope gave you", book)
-            self.assertIn("data-download-book", book)
-            self.assertIn("data-card-instructions", book)
-            self.assertNotIn("mountaineers.org", book)
+            self.assertIn("10th edition", hero)
+            self.assertIn("<em>Mountaineering: The Freedom of the Hills</em>", hero)
+            self.assertIn("data-card-unlocked", hero)
+            self.assertIn("data-card-instructions", hero)
+            self.assertIn("data-download-book", hero)
             self.assertIn('name="referrer" content="no-referrer"', hero)
             self.assertNotIn("#book=", page)
             self.assertFalse(any(tag == "input" and attrs.get("type") == "file" for tag, attrs in nodes))
-            self.assertIn('id="start-guide" href="#agent-setup">Connect your personal AI agent', hero)
-            self.assertLess(handoff.index('id="setup-prompt"'), handoff.index('id="how"'))
+            self.assertIn('id="start-guide" href="#agent-setup"', hero)
             prompt = next(attrs for tag, attrs in nodes if tag == "textarea" and attrs["id"] == "setup-prompt")
             self.assertIn("readonly", prompt)
-            self.assertIn("https://github.com/hopetambala/ians-alpine-guide-rag-agent.", handoff)
+            self.assertIn("https://github.com/hopetambala/ians-alpine-guide-rag-agent", handoff)
             self.assertIn("https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md", handoff)
             self.assertIn("call guide_status", handoff)
-            self.assertIn("standard ChatGPT web chat, you run those commands", handoff)
+            self.assertIn("secure tunnel", handoff)
 
     def test_offline_invitation_has_working_destinations_and_embedded_assets(self):
         page = build()
@@ -56,9 +52,9 @@ class GiftInvitationTests(unittest.TestCase):
                 self.assertIn(url[1:], ids)
             else:
                 self.assertIn(urlsplit(url).scheme, {"http", "https"})
-        self.assertTrue({SETUP, COURSE_REVIEW, "http://127.0.0.1:8741/",
-                         "https://wildernesstravelcourse.org/the-course/",
-                         "https://www.internationalalpineguides.com/intro-mountaineering"} <= links)
+        self.assertTrue({SETUP, "http://127.0.0.1:8741/"} <= links)
+        self.assertNotIn("#lesson-cord-vocabulary", links)
+        self.assertNotIn("Which part is the bight?", page)
         self.assertTrue({"unwrap-gift", "skip-gift", "replay-gift", "gift-screen", "field-guide", "preview"} <= ids)
         self.assertFalse(any(tag == "form" or tag == "script" and "src" in attrs for tag, attrs in nodes))
         picture = next(attrs["src"] for tag, attrs in nodes if tag == "img")

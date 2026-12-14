@@ -145,7 +145,8 @@ def course_overview(db, corpus, goal=None):
 # Review variants are used only after an explicitly saved miss.
 COURSE_UNITS = [
     dict(id="map-contours", title="Read the shape of a hill", chapter="5. Navigation and Communication",
-         section="Contour Lines", minutes=8, goal="Read a contour interval from a printed map.",
+         section="Contour Lines", minutes=8,
+         visual={"title": "Watch the elevation change from 100 to 140 metres", "url": "/contour-interval.gif"}, goal="Read a contour interval from a printed map.",
          activity="Find the interval in a topographic map legend. On a sketch, label three adjacent contours at increasing elevations, using that interval. Circle the pair with closer spacing.",
          prompt="What is a contour interval?", concept="contour-interval", label="Reading a contour interval",
          checks=[

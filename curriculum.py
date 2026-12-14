@@ -12,6 +12,8 @@ LESSONS = [
          options=["Finishing a reading assignment", "Having a qualified instructor observe it", "Recalling a definition"], correct=1,
          feedback="Reading builds vocabulary. An instructor can observe your movements and give you feedback."),
     dict(id="cord-vocabulary", title="Get to know your practice cord", chapter="8. Essential Climbing Equipment", section="Knots, Bends, and Hitches",
+         visual={"title": "Watch the working end in a figure-eight stopper knot (Animated Knots)",
+                 "url": "https://www.animatedknots.com/figure-8-knot"},
          minutes=8, goal="Recognize the working end, standing end, and bight.",
          activity="Set a loose accessory cord on a table. Choose one end to move. Point to the working end and the standing end, then fold the cord back to make a bight. Swap ends and describe what changed. You can sketch the shapes if you don’t have cord.",
          prompt="What is the difference between a knot, a bend, and a hitch?",

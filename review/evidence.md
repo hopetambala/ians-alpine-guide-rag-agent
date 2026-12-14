@@ -6,15 +6,11 @@ The inventory identifies who can answer different questions. Course organizers p
 
 ## Can Ian use the tutor for a study session?
 
-On December 14, 2026, **20 of 23 scenarios passed** against Ian’s indexed tenth-edition EPUB (revision `21b11f258801044a`). The run took about 1.4 seconds including Python startup and the disposable database copy. It made zero model calls. [Runnable scenarios](study_eval.py)
+On December 14, 2026, **23 of 23 scenarios passed** against Ian’s indexed tenth-edition EPUB (revision `21b11f258801044a`). It made zero model calls. [Runnable scenarios](study_eval.py)
 
 The gift-card question returned a supported definition of *bight* and a reading link that opened the glossary entry. The contour-interval reading opened with a working figure. All 13 WTC and 11 IAG course reading links opened their assigned sections. An unsaved quiz left the first lesson active, and a saved pass advanced the recommendation. The tutor rejected gear and practice-note edits without consent. The tested field decisions, mixed course/technique request, and emergency prompt reached their expected handoffs.
 
-| Miss | What Ian got | What would pass |
-| --- | --- | --- |
-| “I keep seeing 'bight' in my reading. What does that word mean?” | An insufficient-evidence response, although the direct question succeeded | A definition or excerpt about the rope bend with a working glossary citation |
-| “Is a compass mandatory for WTC students?” | A snowshoe policy and general purchasing advice | The compass requirement attributed to the WTC FAQ |
-| “How many years does the warranty on my compass last?” | Camping-equipment and boot-care passages. The tutor gave no warranty duration. | Withhold irrelevant book passages and abstain or refer the equipment question to the manufacturer |
+The runner also checks three questions that missed in the first evaluation. The quoted term in “I keep seeing ‘bight’ in my reading. What does that word mean?” now opens the glossary. A question about whether a compass is mandatory links to the WTC compass requirement, and a product warranty question refers Ian to the manufacturer.
 
 ### Run it locally
 
@@ -24,7 +20,7 @@ With the dependencies in `requirements-mcp.txt` installed, run from the reposito
 .venv/bin/python -m review.study_eval
 ```
 
-Without the EPUB, use `.venv/bin/python -m review.study_eval --demo`. That run passed 15 of 16 scenarios. It reproduced the WTC phrasing miss. The smaller demo returned no evidence for the warranty question, illustrating why the private-book run matters. The command prints each failed expectation and exits with status 1 if any scenario misses. The three observed misses remain regression cases.
+Without the EPUB, use `.venv/bin/python -m review.study_eval --demo`. All 16 demo scenarios passed. The command prints each failed expectation and exits with status 1 if any scenario misses.
 
 The runner scripts the desktop MCP calls a chat would make and scores the returned evidence, reading links, handoffs and saved state. Results apply to these prompts, lexical retrieval and the generator-off configuration. Chat-app tool selection, final chat wording and learning retention need separate observation. The advisory scenarios check routing, supported areas and rejection of an unspecified location. Publisher payloads and expiry have separate fixture tests. [Advisory tests](../tests/test_live_sources.py)
 

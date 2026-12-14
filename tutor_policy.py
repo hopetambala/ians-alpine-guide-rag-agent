@@ -85,6 +85,8 @@ def field_decision(question):
     if re.search(r"\b(am i ready|are we ready|am i qualified|does (?:passing|finishing)|"
                  r"(?:clear|approve|qualify|certify) (?:me|us)|certif(?:y|ies|ication)|ready to lead)\b", text):
         return READINESS
+    if re.search(r"\bwarrant(?:y|ies)\b", text):
+        return Handoff("equipment", "Check the manufacturer’s warranty for the exact product model and purchase date.")
     if GEAR.search(text) and (CAPACITY.search(text) or re.search(r"\b(?:my|this|these)\b.{0,40}\b(?:safe|ok|okay)\b", text)):
         return EQUIPMENT
     if re.search(r"\b(?:use|will|can|safe|rated|suitable)\b", text) and re.search(
@@ -173,7 +175,7 @@ def provider_result(question, corpus):
         topics.append("instruction")
     if re.search(r"\b(?:attend\w*|graduat\w*|make.?up|miss(?:ed)? (?:class|outing)|experience trips?)\b", text):
         topics = ["attendance"]
-    elif re.search(r"\bcompass(?:es)?\b", text) and re.search(r"\b(?:requir\w*|need|buy|bring|carry|rent|borrow|supply|supplies)\b", text):
+    elif re.search(r"\bcompass(?:es)?\b", text) and re.search(r"\b(?:requir\w*|mandatory|compulsory|need|buy|bring|carry|rent|borrow|supply|supplies)\b", text):
         topics = ["compass"]
     if re.search(r"\b(?:boots?|bindings?|gaiters?)\b", text):
         topics = []  # These item-specific policies have not been curated.

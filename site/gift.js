@@ -9,6 +9,9 @@
   const replay = document.getElementById("replay-gift")
   const openedKey = "ians-alpine-guide.gift-opened.v1"
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+  const opening = new URLSearchParams(location.search).get("opening") ?? document.body.dataset.opening
+  const panoramic = opening === "panorama"
+  if (panoramic) cover.classList.add("panorama-opening")
   let flight
   let bookKey
   const downloads = Array.from(document.querySelectorAll("[data-download-book]"))
@@ -66,7 +69,7 @@
   function reveal(moveFocus) {
     clearFlight()
     cover.hidden = true
-    cover.classList.remove("unwrapping")
+    cover.classList.remove("unwrapping", "panorama-landing")
     guide.hidden = false
     open.disabled = false
     try { localStorage.setItem(openedKey, "yes") } catch { /* Storage is optional. */ }
@@ -80,7 +83,7 @@
     clearFlight()
     guide.hidden = true
     cover.hidden = false
-    cover.classList.remove("unwrapping")
+    cover.classList.remove("unwrapping", "panorama-landing")
     open.disabled = false
     if (moveFocus) {
       window.scrollTo(0, 0)
@@ -102,23 +105,41 @@
     cover.classList.add("unwrapping")
     const lens = cover.querySelector(".compass-lens").getBoundingClientRect()
     const plane = document.createElement("div")
-    plane.className = "gift-flight"
+    plane.className = panoramic ? "gift-flight panorama-flight" : "gift-flight"
     plane.setAttribute("aria-hidden", "true")
     document.body.append(plane)
     flight = plane
     const start = frame(lens.left, lens.top, lens.width, lens.height, "50%")
     const panorama = frame(0, 0, document.documentElement.clientWidth, window.innerHeight, "0%")
     try {
-      await plane.animate([
-        { ...start, opacity: 0, offset: 0 },
-        { ...start, opacity: 0, offset: .34 },
-        { ...start, opacity: 1, offset: .42, easing: "cubic-bezier(.65,0,.17,1)" },
-        { ...panorama, opacity: 1, offset: .93 },
-        { ...panorama, opacity: 1 }
-      ], { duration: 1780, fill: "both" }).finished
+      if (panoramic) {
+        // Push through the brass rim, then linger while light crosses the ridge.
+        const radius = lens.width / 2
+        const x = lens.left + radius
+        const y = lens.top + lens.height / 2
+        const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+        Object.assign(plane.style, panorama)
+        const aperture = size => `circle(${size}px at ${x}px ${y}px)`
+        await plane.animate([
+          { opacity: 0, clipPath: aperture(radius), offset: 0 },
+          { opacity: 0, clipPath: aperture(radius), offset: .14 },
+          { opacity: 1, clipPath: aperture(radius), offset: .24, easing: "cubic-bezier(.54,0,.16,1)" },
+          { opacity: 1, clipPath: aperture(reach + 2), offset: .64 },
+          { opacity: 1, clipPath: aperture(reach + 2) }
+        ], { duration: 3300, fill: "backwards" }).finished
+      } else {
+        await plane.animate([
+          { ...start, opacity: 0, offset: 0 },
+          { ...start, opacity: 0, offset: .34 },
+          { ...start, opacity: 1, offset: .42, easing: "cubic-bezier(.65,0,.17,1)" },
+          { ...panorama, opacity: 1, offset: .93 },
+          { ...panorama, opacity: 1 }
+        ], { duration: 1780, fill: "both" }).finished
+      }
 
       // Match the same illustration in the guide, including its printed frame's tilt.
-      cover.hidden = true
+      if (panoramic) cover.classList.add("panorama-landing")
+      else cover.hidden = true
       guide.hidden = false
       window.scrollTo(0, 0)
       const photo = guide.querySelector(".hero-photo img")
@@ -130,7 +151,7 @@
         bounds.top + (bounds.height - photo.offsetHeight) / 2,
         photo.offsetWidth, photo.offsetHeight, "0%", angle)
       await plane.animate([panorama, end], {
-        duration: 820, easing: "cubic-bezier(.55,0,.13,1)", fill: "forwards"
+        duration: panoramic ? 1100 : 820, easing: "cubic-bezier(.55,0,.13,1)", fill: "forwards"
       }).finished
     } catch {
       // Skip, replay and viewport changes can cancel either part of the camera move.

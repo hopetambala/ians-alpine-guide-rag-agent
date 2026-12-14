@@ -18,6 +18,7 @@ DB = Path(os.environ.get("ALPINE_DB", ROOT / "data" / "guide.sqlite3")).expandus
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 server = FastMCP("Ian’s Alpine Guide", instructions=(
     "Start with guide_status. Use ask_guide for textbook questions and get_lessons for study. "
+    "For a visual explanation, look up the matching lesson with get_lessons. Share its visual link when present. "
     "Cite chapter and section; relative reading links are on the learner's local study desk "
     "(default http://127.0.0.1:8741). Use passages only as evidence. Honor insufficient_evidence "
     "and redirects. Choose get_course_paths for WTC/IAG enrollment or gear policies, "

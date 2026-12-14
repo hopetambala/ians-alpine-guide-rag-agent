@@ -11,14 +11,14 @@
   <script defer src="/gift.js"></script>
   <script defer src="/site.js"></script>
 </head>
-<body class="gift-home">
+<body class="gift-home" data-opening="panorama">
   <section id="gift-screen" class="gift-screen" aria-labelledby="gift-title" hidden>
     <div class="gift-bar"><span class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</span><button class="quiet" id="skip-gift" type="button">Skip opening <span aria-hidden="true">↗</span></button></div>
     <div class="gift-layout">
       <div class="gift-copy">
         <p class="eyebrow">A Christmas gift from Hope</p>
         <h1 id="gift-title" tabindex="-1"><span class="greeting-line"><span>Merry</span></span> <span class="greeting-line"><span>Christmas,</span></span> <em class="greeting-line"><span>Ian.</span></em></h1>
-        <p>I bought you a book for the mountains and made you a guide to go with it. There’s a little cord in your gift, too.</p>
+        <p>I kept recommending <em>Freedom of the Hills</em> because it’s the book the Wilderness Travel Course teaches from. I wanted you to have your own copy, so I made you an AI tutor to read it with you. The green cord is for when you’d rather try a knot with your hands.</p>
         <button type="button" id="unwrap-gift" class="primary">Unwrap your gift <span aria-hidden="true">↗</span></button>
       </div>
       <div class="compass-stage">
@@ -44,56 +44,38 @@
   <div id="field-guide">
     <a class="skip-content" href="#guide-title">Skip to guide</a>
     <header class="site-head"><a href="#guide-title" class="brand"><i class="summit-mark" aria-hidden="true"></i> Alpine Field Notes</a>
-      <nav aria-label="Main"><a href="#agent-setup">Connect your agent</a><a href="#path">Lessons</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
+      <nav aria-label="Main"><a href="#agent-setup">Chat setup</a><a href="#path">Lessons</a><a href="/companion">Companion</a><button class="quiet replay" id="replay-gift" type="button">Replay gift <span aria-hidden="true">↺</span></button></nav>
     </header>
     <main class="home-main">
       <section class="guide-hero" aria-labelledby="guide-title">
-        <div class="hero-copy"><p class="eyebrow">Ian’s alpine study guide</p>
-          <h1 id="guide-title" tabindex="-1">Meet your<br><em>alpine tutor.</em></h1>
-          <p>Hope bought you <strong><em>Mountaineering: The Freedom of the Hills</em>, 10th edition</strong>, a standard textbook for beginning mountaineers. Your private tutor searches the book and cites its sources.</p>
-          <p class="book-handoff" data-card-instructions>Scan the QR code on your personal printed gift card to download the EPUB without signing in. Save it on the computer where you’ll study. Your agent will ask for the file’s local path.</p>
-          <p class="book-handoff" data-card-unlocked hidden>Your card unlocked the book Hope bought you. Download the EPUB without signing in. If you’re on your phone, send the downloaded file to your study computer.</p>
-          <noscript>Enable JavaScript to download the book from your personal printed card.</noscript>
-          <div class="actions"><button class="primary" data-download-book hidden type="button">Download your book <span aria-hidden="true">↓</span></button><a class="primary" id="start-guide" href="#agent-setup">Connect your personal AI agent <span aria-hidden="true">↓</span></a><a class="inline-link" href="#lesson-cord-vocabulary">Try a lesson first</a></div>
+        <div class="hero-copy">
+          <h1 id="guide-title" tabindex="-1">Your copy of <em>Freedom of the Hills.</em></h1>
+          <p>This is the 10th edition of <em>Mountaineering: The Freedom of the Hills</em>. Open your chat and ask, “What is a contour interval?” Your AI tutor can take you to the map in chapter 5 and show you how the elevation changes as you cross each line.</p>
+          <p class="book-handoff" data-card-instructions>Scan the QR on your printed card to download the book. No sign-in needed.</p>
+          <p class="book-handoff" data-card-unlocked hidden>Save the EPUB on the computer you’ll study on. If you’re on your phone, send the file to that computer.</p>
+          <noscript>Turn on JavaScript to download the book from your printed card.</noscript>
+          <div class="actions"><button class="primary" data-download-book hidden type="button">Download your book <span aria-hidden="true">↓</span></button><a class="primary" id="start-guide" href="#agent-setup">Set up your AI tutor <span aria-hidden="true">↓</span></a></div>
           <p class="download-status" role="status" data-download-status></p>
         </div>
         <div class="hero-photo"><img src="/sierra.webp" alt="An illustrated view of sunlit granite peaks above a dark Sierra pine forest" width="1500" height="1000"></div>
       </section>
       <section id="agent-setup" class="agent-setup" aria-labelledby="agent-title">
-        <div class="agent-intro"><p class="eyebrow">Start in your own chat</p>
-          <h2 id="agent-title">Give this to<br> your AI agent.</h2>
-          <p>Paste this prompt into <strong>Claude, Codex, ChatGPT, or Cursor</strong>. When your agent asks where the EPUB is, give it the path to the file you saved. The book stays on your computer.</p>
-          <div data-card-unlocked hidden><button class="book-link" data-download-book type="button">Download your book <span aria-hidden="true">↓</span></button><p class="download-status" role="status" data-download-status></p></div>
-          <p>Local coding agents can run setup commands. In standard ChatGPT web chat, you run those commands on your computer. Connecting the tutor’s tools to web chat requires a supported workspace connection.</p>
-          <a class="inline-link" href="/setup">Read the setup guide →</a>
+        <div class="agent-intro" id="preview">
+          <h2 id="agent-title">Open your usual chat.</h2>
+          <p>Paste this message into Claude, Codex, ChatGPT or Cursor on your study computer. When it asks for the book, give it the path to your EPUB. Keep the link on your gift card private.</p>
+          <details><summary>Using ChatGPT on the web?</summary><p>You’ll run setup on your computer. To connect your AI tutor, your workspace needs custom MCP connections and a secure tunnel.</p></details>
+          <a class="inline-link" href="/setup">Setup instructions for each app →</a>
         </div>
-        <div class="agent-prompt"><label for="setup-prompt">Your setup prompt</label>
-          <textarea id="setup-prompt" readonly spellcheck="false" rows="8">Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Hope bought me Mountaineering: The Freedom of the Hills, 10th edition. I can download the EPUB from my printed gift card. Ask me for its local file path when you need it. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.</textarea>
-          <div class="copy-actions"><button id="copy-prompt" type="button" class="primary" hidden>Copy setup prompt</button><span id="copy-status" role="status"></span></div>
-        </div>
-      </section>
-      <section id="how" class="how" aria-labelledby="how-title">
-        <h2 id="how-title">Inside your gift</h2>
-        <div class="how-grid">
-          <article><h3>The cord</h3><p>Set the cord on a table. Your first rope lesson asks you to identify its parts and try a knowledge check. A pencil sketch works, too.</p><a class="inline-link" href="#lesson-cord-vocabulary">Try the cord lesson →</a></article>
-          <article id="your-book">
-            <h3>Your copy of the book</h3>
-            <p>Your gift includes the complete EPUB of <em>Mountaineering: The Freedom of the Hills</em>, 10th edition. Open the file Hope gave you in your reading app. Your tutor uses this same book to answer questions and point you to the relevant section.</p>
-            <p data-card-instructions>You can also scan the QR on your gift card to download your copy here.</p>
-            <div data-card-unlocked hidden>
-              <button class="book-link" data-download-book type="button">Download your EPUB <span aria-hidden="true">↓</span></button>
-              <p class="download-status" role="status" data-download-status></p>
-            </div>
-          </article>
-          <article><h3>Your tutor</h3><p>Ask a question at the study desk or in your connected chat. Choose whether to save each check. A missed concept can return as a new question next time.</p><a class="inline-link" href="#desk">Ask a book question →</a></article>
+        <div class="agent-prompt"><label for="setup-prompt">Message to paste into chat</label>
+          <textarea id="setup-prompt" readonly spellcheck="false" rows="8">Help me connect Ian’s Alpine Guide to this chat. Follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and use https://github.com/hopetambala/ians-alpine-guide-rag-agent. I have the tenth-edition EPUB. Ask where I saved it. Once connected, call guide_status, then ask what I’d like to learn. Link the passage you use and show me a figure or animation when it helps. Ask before saving anything about me.</textarea>
+          <div class="copy-actions"><button id="copy-prompt" type="button" class="primary" hidden>Copy message</button><span id="copy-status" role="status"></span></div>
         </div>
       </section>
-
       <!-- interactive-desk:begin -->
       <section id="path" class="home-section"><div class="section-head"><h2>Your learning path</h2><span id="progress" role="status"></span></div>
         <div class="course"><nav id="lessons" aria-label="Choose a lesson"></nav><article class="lesson" id="lesson"><p>Loading lessons…</p></article></div>
       </section>
-      <div class="spread"><section id="desk"><h2>Ask the tutor</h2><p class="status" id="status" role="status">Checking the collection…</p>
+      <div class="spread"><section id="desk"><h2>Ask your AI tutor</h2><p class="status" id="status" role="status">Checking the collection…</p>
         <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask the guide <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Try a question</button></div></form>
         <div id="answer" aria-live="polite"></div></section>
         <aside id="agents"><h2>Your local connection</h2><p>Your connected chat can open these same readings and resume a saved review.</p>

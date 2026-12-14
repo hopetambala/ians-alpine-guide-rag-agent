@@ -16,6 +16,11 @@ function citation(parent, label, url) {
   Object.assign(link, {href:url, target:"_blank", rel:"noopener"})
   return link
 }
+function showVisual(parent, visual) {
+  if (!visual) return
+  const link = append(append(parent, "p", ""), "a", visual.title + " ↗")
+  Object.assign(link, {href: visual.url, target: "_blank", rel: "noopener"})
+}
 let example = "What is a bight?"
 async function initialize() {
   try {
@@ -67,6 +72,7 @@ element("ask").addEventListener("submit", async (event) => {
     }
     if (!data.notice && data.status === "insufficient_evidence") append(answer, "p", "Try a narrower question using terms from the text.")
     for (const claim of data.claims) append(answer, "p", claim.text + " [" + claim.sources.join(", ") + "]")
+    showVisual(answer, data.visual || data.lesson?.visual)
     for (const source of data.sources) {
       const block = append(answer, "blockquote", source.source_type === "provider" && data.claims.length ? "" : source.excerpt)
       if (source.url) {
@@ -128,6 +134,7 @@ function showLesson(id) {
   reading.href = lesson.reading
   reading.target = "_blank"
   reading.rel = "noopener"
+  showVisual(panel, lesson.visual)
   append(panel, "h4", "At your desk")
   append(panel, "p", lesson.activity)
   const ask = append(panel, "button", "Discuss this reading")

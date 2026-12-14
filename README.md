@@ -9,7 +9,7 @@ Now open **Claude, Codex, ChatGPT or Cursor** and paste the message below. When 
 ## Give this message to your agent
 
 ```text
-Help me set up Ian’s Alpine Guide from https://github.com/hopetambala/ians-alpine-guide-rag-agent. Read https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and follow the instructions for this chat app. Hope bought me Mountaineering: The Freedom of the Hills, 10th edition. I can download the EPUB from my printed gift card. Ask me for its local file path when you need it. Once connected, call guide_status, show me the first lesson and link its reading. Ask before saving anything about me.
+Help me connect Ian’s Alpine Guide to this chat. Follow https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md and use https://github.com/hopetambala/ians-alpine-guide-rag-agent. I have the tenth-edition EPUB. Ask where I saved it. Once connected, call guide_status, then ask what I’d like to learn. Link the passage you use and show me a figure or animation when it helps. Ask before saving anything about me.
 ```
 
 A local coding agent with terminal access can run the setup on the computer holding your book. A hosted ChatGPT conversation can walk you through it. To call the private tutor from ChatGPT on the web, your workspace needs a custom MCP connection and a secure tunnel to that computer. [Instructions for your chat app](setup.md)
@@ -45,12 +45,9 @@ python3 alpine.py serve
 
 [Open my local study desk](http://127.0.0.1:8741/)
 
-## Spend your first eight minutes here
+## Ask your first question
 
-1. Choose **Unwrap your gift**, then **Try the cord lesson**. You can also skip the animation or replay it later.
-2. In **Get to know your practice cord**, open the Chapter 8 reading. Put a loose cord on the table or sketch it. Read the exercise, look at the figure and try the check. **Discuss this reading** lets you ask about what you see.
-3. Decide what you want the guide to remember. Saving a missed concept brings it back with a different question. An unsaved answer still gives you feedback.
-4. Open **Companion** and choose a course goal. Add the gear you actually own, or leave the inventory empty. You can change your goal, correct an item, or add a note after a desk exercise, class or outing.
+In your connected chat, ask about something you want to understand. For example, “What is a contour interval? Show me the figure in the book.” Open the cited reading on your study computer. You can also pick a lesson at the local desk or bring a question to class.
 
 ## Choose what to study next
 

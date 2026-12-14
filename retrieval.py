@@ -77,6 +77,10 @@ def ranked(db, terms, mode):
 
 def definition_term(question):
     text = question.casefold().strip().rstrip("?.! ")
+    if re.search(r"\bwhat does (?:that|this) (?:word|term|phrase) mean$", text):
+        quoted = re.findall(r"""(?<!\w)['“‘"]([\w -]{1,65})['”’"](?!\w)""", text)
+        if len(quoted) == 1:
+            return quoted[0].strip()
     match = re.fullmatch(r"(?:what (?:is|are)|what's|define) (?:an? |the )?([\w -]{1,65})", text)
     if not match:
         match = re.fullmatch(r"what does (?:an? |the )?([\w -]{1,65}) mean", text)
@@ -122,10 +126,11 @@ def heading_query(question, tokenize):
 
 
 def retrieve(db, question, tokenize, revision, mode="hybrid"):
-    terms = list(dict.fromkeys(w for w in tokenize(question) if w not in FILLER))[:32]
+    definition = definition_term(question)
+    terms = list(dict.fromkeys(w for w in tokenize(definition or question) if w not in FILLER))[:32]
     if not terms:
         return [], 0
-    definition = definition_term(question)
+
     def attempt(words, headings_only=False):
         if headings_only:
             # Every topic token must match the title under SQLite's Porter tokenizer.

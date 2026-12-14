@@ -8,7 +8,8 @@ the Hills, tenth edition. An imported PDF has an unverified title and edition.
 Cite its one-based PDF page and supplied page label. Keep the corpus revision with saved references.
 
 For “what should I study?” use GET /api/lessons. Use recommended_lesson, which prioritizes a saved
-concept review. Link the reading. If lesson.review exists, use its question, options
+concept review. Link the reading. For visual questions, share the matching lesson.visual when present.
+Resolve relative visual URLs on the same study desk as the reading. If lesson.review exists, use its question, options
 and question_id. Otherwise use the lesson question and options with question_id
 "initial". A null reading means the source is unavailable. Use a sketch if Ian
 hasn't confirmed that he has cord. Ask for his quiz choice before grading.

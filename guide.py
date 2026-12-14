@@ -11,7 +11,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 from course_paths import ensure_schema
-from curriculum import learning_path, lesson_request, vocabulary_claim
+from curriculum import LESSONS, learning_path, lesson_request, vocabulary_claim
 from learner import suggest_practice
 from sources import traced_ask
 from tutor_policy import TECHNIQUE, course_ids, field_chapter, field_decision, incident, provider_result, requests_reading, safe_provider_part, safe_study_part
@@ -258,6 +258,13 @@ def ask(db, question, model=None):
                 result.update(status="insufficient_evidence", route=TECHNIQUE.route, notice=TECHNIQUE.notice)
                 return result
     result["sources"] = [{k: v for k, v in hit.items() if k != "context"} for hit in hits]
+    if epub and not result.get("notice"):
+        top = hits[0]
+        for lesson in LESSONS:
+            if (lesson.get("visual") and lesson["chapter"] == top["chapter"]
+                    and lesson["section"] == top["section"]):
+                result["visual"] = lesson["visual"]
+                break
     result["status"] = "evidence_only"
     claim = vocabulary_claim(question, hits) if epub else None
     term = definition_term(question) if epub else None
