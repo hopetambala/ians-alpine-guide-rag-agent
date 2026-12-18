@@ -12,6 +12,19 @@
   const opening = new URLSearchParams(location.search).get("opening") ?? document.body.dataset.opening
   const panoramic = opening === "panorama"
   if (panoramic) cover.classList.add("panorama-opening")
+  const stage = cover.querySelector(".compass-stage")
+  const pause = document.getElementById("compass-motion")
+  const moving = [...stage.querySelectorAll(".compass-bezel, .compass-needle, .parcel-tag")]
+  pause.addEventListener("click", () => {
+    const stopped = stage.classList.toggle("still")
+    pause.title = stopped ? "Resume compass" : "Pause compass"
+    pause.setAttribute("aria-label", pause.title)
+  })
+  function syncVisibility() {
+    stage.classList.toggle("away", document.hidden)
+  }
+  document.addEventListener("visibilitychange", syncVisibility)
+  syncVisibility()
   let flight
   let bookKey
 
@@ -41,6 +54,7 @@
   function reveal(moveFocus) {
     clearFlight()
     cover.hidden = true
+    moving.forEach(part => part.style.removeProperty("transform"))
     cover.classList.remove("unwrapping", "panorama-landing")
     guide.hidden = false
     open.disabled = false
@@ -76,6 +90,9 @@
     if (open.disabled) return
     if (motion?.matches || !cover.animate) { reveal(true); return }
     open.disabled = true
+    // Begin the one-shot opening from the exact angles shown at the tap.
+    const angles = moving.map(part => getComputedStyle(part).transform)
+    moving.forEach((part, i) => { part.style.transform = angles[i] })
     cover.classList.add("unwrapping")
     const lens = cover.querySelector(".compass-lens").getBoundingClientRect()
     const plane = document.createElement("div")

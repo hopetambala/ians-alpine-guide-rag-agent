@@ -369,9 +369,18 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
   .greeting-line > span { animation: lift-greeting .82s cubic-bezier(.22,.85,.22,1) backwards; }
   .greeting-line:nth-child(2) > span { animation-delay: 80ms; }
   .greeting-line:nth-child(3) > span { animation-delay: 160ms; }
-  .compass-bezel { animation: find-bearing 1.55s cubic-bezier(.16,.84,.24,1) backwards; }
-  .compass-needle { animation: settle-needle 2s ease-in-out backwards; }
-  .parcel-tag { animation: swing-tag 1.8s ease-out backwards; }
+  .compass-bezel {
+    animation: find-bearing 1.55s cubic-bezier(.16,.84,.24,1) backwards,
+               drift-dial 7.2s 2s ease-in-out infinite;
+  }
+  .compass-needle {
+    animation: settle-needle 2s ease-in-out backwards,
+               seek-north 7.2s 2s ease-in-out infinite;
+  }
+  .parcel-tag {
+    animation: swing-tag 1.8s ease-out backwards,
+               sway-tag 7.2s 2s ease-in-out infinite;
+  }
   .unwrapping .parcel-tag { animation: release-tag .62s cubic-bezier(.46,.02,.77,.44) forwards; }
   .unwrapping .ribbon-track i { animation: pull-ribbon .59s cubic-bezier(.65,0,.68,.43) forwards; }
   .unwrapping .ribbon-track b { animation: pull-ribbon .64s cubic-bezier(.65,0,.68,.43) forwards; --pull: 107%; }
@@ -410,7 +419,8 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 .tugging .parcel-tag { cursor: grabbing; }
 .tugging .ribbon-track { translate: calc(var(--tug-x,0px) * .25) calc(var(--tug-y,0px) * .25); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .gift-screen:not(.unwrapping) .parcel-tag:hover { rotate: -5deg; transition: rotate .25s ease; }
+  .parcel-tag { transition: rotate .25s ease; }
+  .gift-screen:not(.unwrapping) .parcel-tag:hover { rotate: -5deg; }
 }
 
 /* Optional opening: travel through the compass at first light. */
@@ -465,4 +475,67 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
   0%, 25% { transform: translateX(9%); opacity: 0; }
   68% { opacity: 1; }
   100% { transform: translateX(-7%); opacity: 0; }
+}
+
+/* A single soft sweep and a damped return. At both ends the brass,
+   needle and paper return to their original resting angles. */
+@keyframes drift-dial {
+  0%,100% { transform: rotate(0deg) }
+  33% { transform: rotate(-23deg) }
+  63% { transform: rotate(4deg) }
+  82% { transform: rotate(-1.5deg) }
+}
+@keyframes seek-north {
+  0%,100% { transform: rotate(24deg) }
+  13% { transform: rotate(29deg) }
+  36% { transform: rotate(-32deg) }
+  46% { transform: rotate(-23deg) }
+  53% { transform: rotate(-26deg) }
+  74% { transform: rotate(34deg) }
+  84% { transform: rotate(20deg) }
+  93% { transform: rotate(25.5deg) }
+}
+@keyframes sway-tag {
+  0%,100% { transform: rotate(11deg) }
+  14% { transform: rotate(16deg) }
+  29% { transform: rotate(6deg) }
+  43% { transform: rotate(14deg) }
+  56% { transform: rotate(9deg) }
+  71% { transform: rotate(16deg) }
+  85% { transform: rotate(7deg) }
+}
+@keyframes lens-reflection {
+  0%,16% { transform: translateX(-74%); opacity: 0 }
+  28% { opacity: .75 }
+  45%,100% { transform: translateX(74%); opacity: 0 }
+}
+.compass-glass { overflow: hidden }
+.compass-glass::before {
+  content: ""; position: absolute; inset: -22%;
+  background: linear-gradient(115deg, transparent 39%, #ffebc52b 48%, #fff8df0c 51%, transparent 56%);
+  opacity: 0;
+}
+#compass-motion {
+  display: none; position: absolute; right: 0; bottom: 0; z-index: 1; width: 38px; height: 38px;
+  border-radius: 50%; padding: 0; border: 1px solid #d8c7a766; background: #0e24236b;
+  color: #f0d5a8; place-items: center;
+}
+#compass-motion:hover { background: #25443e; border-color: #f0d5a8; }
+#compass-motion::before {
+  content: ""; box-sizing: border-box; width: 9px; height: 12px; border-inline: 3px solid;
+}
+.still #compass-motion::before {
+  width: 0; height: 0; border: 7px solid transparent; border-left: 10px solid;
+  border-right: 0; margin-left: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift-screen:not(.unwrapping) #compass-motion { display: grid }
+  .gift-screen:not(.unwrapping) .compass-glass::before {
+    animation: lens-reflection 7.2s 2s ease-in-out infinite;
+  }
+  .gift-screen:not(.unwrapping) .compass-stage:is(.still,.away) :is(.compass-needle,.compass-bezel,.parcel-tag),
+  .gift-screen:not(.unwrapping) .compass-stage:is(.still,.away) .compass-glass::before,
+  .gift-screen:not(.unwrapping) .tugging .parcel-tag {
+    animation-play-state: paused;
+  }
 }

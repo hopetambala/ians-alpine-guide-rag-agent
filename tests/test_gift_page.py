@@ -19,6 +19,47 @@ class GiftMarkup(HTMLParser):
 
 class GiftInvitationTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("playwright"), "Install Playwright and Chromium")
+    def test_compass_loops_until_unwrapped_and_stops_on_reveal(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        html = build()
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(reduced_motion="no-preference")
+            page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html))
+            page.goto("https://example.org/gift/")
+            stage = page.locator(".compass-stage")
+            pause = page.get_by_role("button", name="Pause compass")
+            pause.click()
+            states = stage.evaluate("""stage => {
+                const loops = stage.getAnimations({subtree: true})
+                    .filter(a => a.effect.getTiming().iterations === Infinity)
+                for (const animation of loops) {
+                    const {delay, duration} = animation.effect.getTiming()
+                    animation.currentTime = delay + duration * 2.35
+                }
+                return Object.fromEntries(loops.map(a => [a.animationName, a.playState]))
+            }""")
+            self.assertEqual(states, dict.fromkeys(
+                ["drift-dial", "seek-north", "sway-tag", "lens-reflection"], "paused"))
+            expect(page.locator("#field-guide")).to_be_hidden()
+            page.get_by_role("button", name="Resume compass").click()
+            expect(pause).to_be_visible()
+            # Compare the last idle frame and first opening frame in one browser task.
+            before, after = page.evaluate("""() => {
+                const parts = document.querySelectorAll(".compass-needle,.compass-bezel,.parcel-tag")
+                const angles = () => Array.from(parts, node => getComputedStyle(node).transform)
+                const before = angles()
+                document.getElementById("unwrap-gift").click()
+                return [before, angles()]
+            }""")
+            self.assertEqual(before, after)
+            expect(page.locator("#gift-screen")).to_be_hidden(timeout=9000)
+            expect(page.locator("#guide-title")).to_be_visible()
+            self.assertEqual(stage.evaluate("s => s.getAnimations({subtree: true}).length"), 0)
+            browser.close()
+
+    @unittest.skipUnless(importlib.util.find_spec("playwright"), "Install Playwright and Chromium")
     def test_wrapped_before_guide_media_loads(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -41,6 +82,9 @@ class GiftInvitationTests(unittest.TestCase):
                     wrapped = fragment != "#sample"
                     self.assertEqual(page.evaluate("window.initialView"), [wrapped, not wrapped])
                     if wrapped:
+                        expect(page.locator("#compass-motion")).to_be_hidden()
+                        self.assertEqual(page.locator(".compass-stage").evaluate(
+                            "s => s.getAnimations({subtree: true}).length"), 0)
                         page.locator("#unwrap-gift").click()
                     expect(page.locator("#guide-title")).to_be_visible()
                     self.assertEqual(page.locator("[data-download-book]").first.is_visible(),
