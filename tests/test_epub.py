@@ -105,6 +105,27 @@ class EpubTest(unittest.TestCase):
         self.assertEqual(redirect["sources"], [])
         self.assertEqual(redirect["retrieval_attempts"], 0)
 
+    def test_map_question_matches_inflected_heading_and_keeps_the_passage(self):
+        file = self.source / "book/one.xhtml"
+        file.write_text(file.read_text().replace("</body>", """
+            <h3>Reading a topographic map</h3><p>Look at the legend first.</p>
+            <h3>Another section</h3><p>Read a topographic map before class.</p></body>"""))
+        read_book(self.db, self.source, tokens)
+        answer = ask(self.db, "How do I read a topographic map?")
+        self.assertEqual(answer["sources"][0]["section"], "Reading a topographic map")
+        self.assertEqual(answer["sources"][0]["excerpt"], "Look at the legend first.")
+        self.assertEqual(answer["retrieval_attempts"], 2)
+
+    def test_figure_request_keeps_definition_and_diagram_together(self):
+        file = self.source / "book/one.xhtml"
+        file.write_text(file.read_text().replace("The practice notebook lists three terms.",
+                                                 "A sketch is a simple drawing."))
+        read_book(self.db, self.source, tokens)
+        answer = ask(self.db, "What is a sketch? Show me the figure in the book.")
+        self.assertEqual(answer["status"], "answered")
+        self.assertEqual(answer["claims"][0]["text"], "A sketch is a simple drawing.")
+        self.assertIn(answer["figure"]["url"].encode(), self.request(answer["sources"][0]["url"])[1])
+
     def test_progress_requires_consent_and_current_reading(self):
         payload = dict(lesson="cord-vocabulary", choice=2, revision=self.revision)
         self.assertFalse(check(self.db, payload)["saved"])

@@ -77,6 +77,8 @@ def ranked(db, terms, mode):
 
 def definition_term(question):
     text = question.casefold().strip().rstrip("?.! ")
+    # A request to display the matching illustration doesn't change the term.
+    text = re.sub(r"[?.!]\s+(?:please )?show (?:me )?(?:the|a) (?:figure|diagram|illustration)(?: in the book)?$", "", text)
     if re.search(r"\bwhat does (?:that|this) (?:word|term|phrase) mean$", text):
         quoted = re.findall(r"""(?<!\w)['“‘"]([\w -]{1,65})['”’"](?!\w)""", text)
         if len(quoted) == 1:
@@ -133,7 +135,7 @@ def retrieve(db, question, tokenize, revision, mode="hybrid", *, allow_retry=Tru
     if not terms:
         return [], 0
 
-    def attempt(words, headings_only=False):
+    def attempt(words, headings_only=False, *, title_pointer=False):
         if headings_only:
             # Every topic token must match the title under SQLite's Porter tokenizer.
             query = "heading : (" + " AND ".join(f'"{w}"' for w in words) + ")"
@@ -167,12 +169,12 @@ def retrieve(db, question, tokenize, revision, mode="hybrid", *, allow_retry=Tru
             sentences = re.split(r"(?<=[.?!])\s+(?=[A-Z])", row["body"])
             best = max(sentences, key=lambda s: (is_definition(s, definition), len(set(tokenize(s)) & set(words)),
                                                  len(set(tokenize(s))) >= 10))
-            if headings_only:
+            if title_pointer:
                 # A reading-location request is answered by the title itself.
                 best = row["heading"]
             hits.append({"id": f"S{len(hits)+1}", "source_type": "epub", "chapter": row["chapter"], "section": row["heading"],
                          "locator": row["locator"], "url": f"/read/{revision}/{sid}",
-                         "excerpt": " ".join(best.split()[:48]), "context": row["heading"] if headings_only else row["body"]})
+                         "excerpt": " ".join(best.split()[:48]), "context": row["heading"] if title_pointer else row["body"]})
             if len(hits) == 3:
                 break
         return hits
@@ -181,7 +183,11 @@ def retrieve(db, question, tokenize, revision, mode="hybrid", *, allow_retry=Tru
         return first, 1
     title_terms = heading_query(question, tokenize)
     if title_terms:
-        return attempt(title_terms, headings_only=True) or first, 2
+        return attempt(title_terms, headings_only=True, title_pointer=True) or first, 2
+    # "Read a map" can match "Reading a map" through the Porter index even
+    # when the body uses different words. Keep the passage for explanation.
+    if len(terms) >= 2 and re.match(r"^how (?:do i|can i|to) read\b", question.strip(), re.I):
+        return attempt(terms, headings_only=True) or first, 2
     correction = corrective_terms(question)
     # Check the excerpt the learner actually sees. A topic match elsewhere in the chunk is insufficient.
     if correction and not (first and len(set(tokenize(first[0]["excerpt"])) & set(correction)) >= 3):

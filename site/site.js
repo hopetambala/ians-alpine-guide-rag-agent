@@ -1,10 +1,8 @@
 const element = (id) => document.getElementById(id)
-// Older lesson and desk bookmarks still open their local controls.
-function showBookmarkedDesk() {
-  element("local-desk").hidden = !/^#(?:path$|desk$|agents$|lesson-)/.test(location.hash)
-}
-showBookmarkedDesk()
-window.addEventListener("hashchange", showBookmarkedDesk)
+// Only the loopback site loads this script. The public invitation stays self-contained.
+const navigation = document.querySelector(".site-head nav")
+append(navigation, "a", "Lessons").href = "#path"
+append(navigation, "a", "Study desk").href = "#desk"
 const question = element("question")
 const transcript = element("answer")
 let context = null
@@ -86,7 +84,7 @@ element("ask").addEventListener("submit", async (event) => {
       append(answer, "p", data.lesson.review ? "Review " + data.lesson.review.concept.toLowerCase() + " with a new question." : data.lesson.goal)
       const go = append(answer, "a", data.lesson.title + " →")
       go.href = "#lesson-" + data.lesson.id
-      go.onclick = () => { if (course) openFromHash(go.hash) }
+      go.onclick = () => { if (location.hash === go.hash) openFromHash(go.hash) }
     }
     if (data.notice) append(answer, "p", data.notice)
     if (data.redirect_url === "/companion") {
@@ -111,6 +109,9 @@ element("ask").addEventListener("submit", async (event) => {
       append(block, "cite", source.id + " · " + data.corpus.title + " · " + location + " " + source.pdf_page + label)
     }
     if (data.lesson?.reading) {
+      if (!data.sources.some(source => source.url === data.lesson.reading)) {
+        citation(answer, "Read “" + data.lesson.section + "” ↗", data.lesson.reading)
+      }
       append(answer, "h4", "Try it at your desk")
       append(answer, "p", data.lesson.activity)
       addQuiz(answer, data.lesson, data.corpus.revision)
@@ -143,19 +144,25 @@ element("instruction").append(" " + location.origin + "/llms.txt")
 function showLesson(id) {
   active = id
   const lesson = course.lessons.find(item => item.id === id)
-  element("lessons").replaceChildren()
-  const completed = course.lessons.filter(item => item.completed).length
-  element("progress").textContent = completed + " of " + course.lessons.length + " lessons completed"
+  const list = element("lessons")
+  list.replaceChildren()
   const pathway = new Set(course.pathway)
   const ordered = [...pathway].map(key => course.lessons.find(item => item.id === key)).filter(Boolean)
+  const completed = ordered.filter(item => item.completed).length
+  const goal = course.goal === "general" ? "General" : course.goal.toUpperCase()
+  element("progress").textContent = goal + " · " + completed + " of " + ordered.length + " lessons completed"
   ordered.push(...course.lessons.filter(item => !pathway.has(item.id)))
   for (const [index, item] of ordered.entries()) {
     if (index === pathway.size && pathway.size && pathway.size < ordered.length) {
-      append(element("lessons"), "span", "More lessons").className = "lesson-divider"
+      append(list, "span", "More lessons").className = "lesson-divider"
     }
-    const tab = append(element("lessons"), "button", (index + 1) + ". " + item.title + (item.completed ? " ✓" : ""))
+    const tab = append(list, "button", (index + 1) + ". " + item.title + (item.completed ? " ✓" : ""))
     tab.setAttribute("aria-current", String(id === item.id))
-    tab.onclick = () => { showLesson(item.id); panel.querySelector("h3").focus() }
+    tab.onclick = () => selectLesson(item.id)
+  }
+  if (list.scrollHeight > list.clientHeight) {
+    const selected = list.querySelector("[aria-current=true]")
+    list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2
   }
   panel.replaceChildren()
   append(panel, "p", lesson.minutes + " min · " + lesson.chapter).className = "lesson-meta"
@@ -172,7 +179,7 @@ function showLesson(id) {
     append(panel, "p", "Import the tenth-edition EPUB to open this reading and its quiz.")
     return
   }
-  if (lesson.review) append(panel, "p", "You saved this concept for review. Reread the section, then try a different question about " + quiz.concept.toLowerCase() + ".")
+  if (lesson.review) append(panel, "p", "You saved this concept for review. Reread the section, then try a different question about " + lesson.review.concept.toLowerCase() + ".")
   const reading = append(panel, "a", (lesson.review ? "Reopen “" : "Read “") + lesson.section + "” ↗")
   reading.href = lesson.reading
   reading.target = "_blank"
@@ -192,6 +199,7 @@ function addQuiz(parent, lesson, revision) {
   const quiz = lesson.review || lesson
   const id = lesson.id
   const form = append(parent, "form", "")
+  form.className = "quiz"
   const group = append(form, "fieldset", "")
   append(group, "legend", quiz.question)
   for (const [index, option] of quiz.options.entries()) {
@@ -218,21 +226,32 @@ function addQuiz(parent, lesson, revision) {
           remember_miss:save.checked, question_id:quiz.question_id || "initial",
           memory_version:lesson.memory_version, revision})})
       const data = await response.json()
+      if (response.status === 409) {
+        group.disabled = save.disabled = true
+        submit.hidden = true
+        feedback.textContent = data.error + " "
+        const reload = append(feedback, "button", "Open the current question")
+        reload.type = "button"
+        reload.onclick = async () => {
+          await loadPath()
+          if (course) selectLesson(id)
+        }
+        return
+      }
       if (!response.ok) throw Error(data.error || "Could not check the answer")
       if (data.saved) {
+        group.disabled = save.disabled = true
+        submit.hidden = true
         await loadPath()
-        const notice = parent === panel ? append(panel, "p", "") : feedback
+        const notice = parent === panel ? panel.querySelector(".feedback") || append(panel, "p", "") : feedback
         notice.textContent = data.feedback + (data.correct ? " Quiz result saved." : " Saved for review.")
-        if (parent !== panel) {
-          form.querySelector("fieldset").disabled = true
-          submit.hidden = true
-        }
-        if (course?.recommended_lesson) {
+        if (course && (!data.correct || course.recommended_lesson)) {
           const next = append(notice, "button", data.correct ? "Continue studying →" : "Review this concept →")
           next.className = "text-button"
           next.type = "button"
           next.onclick = () => askTutor(data.correct ? "Start my lesson" : "Teach me " + lesson.title)
         }
+        notice.scrollIntoView({block:"nearest"})
         return
       }
       feedback.textContent = data.feedback
@@ -253,6 +272,12 @@ function addQuiz(parent, lesson, revision) {
   }
 }
 
+function selectLesson(id) {
+  const hash = "#lesson-" + id
+  if (location.hash === hash) openFromHash(hash)
+  else location.hash = hash
+}
+
 function openFromHash(hash) {
   const id = hash.replace(/^#lesson-/, "")
   if (course?.lessons.some(l => l.id === id)) {
@@ -269,8 +294,14 @@ async function loadPath() {
     const response = await fetch("/api/lessons")
     if (!response.ok) throw Error()
     course = await response.json()
-    if (!openFromHash(location.hash)) showLesson(course.recommended_lesson || course.lessons[0].id)
+    if (active) showLesson(active)
+    else if (!openFromHash(location.hash)) {
+      showLesson(course.recommended_lesson || course.lessons[0].id)
+      // The lesson list grows above these bookmarks after the initial fragment scroll.
+      if (["#desk", "#agents"].includes(location.hash)) element(location.hash.slice(1)).scrollIntoView()
+    }
   } catch {
+    course = null
     panel.textContent = "The lessons didn’t load. Refresh the page to try again."
   }
 }

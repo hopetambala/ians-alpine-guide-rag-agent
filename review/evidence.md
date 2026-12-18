@@ -4,11 +4,31 @@ Run `python alpine.py sources` to see the edition and revision currently on the 
 
 The inventory identifies who can answer different questions. Course organizers publish their own entry and gear requirements. Ian supplies his study record. Each current-conditions card identifies its issuing authority and records the check time, scope, and available validity information. The inventory points to the independent AI review and reports the qualified-instructor review separately. Technical lessons await human review. [Review of course preparation](course-preparation.md)
 
+## Gift and study desk checks on December 17, 2026
+
+I decoded both card images locally and checked the PDF links. Only the private card contained the unlock information. The published encrypted file matched the local package byte for byte. In Chromium I opened the invitation, replayed and skipped the animation, then tested the download on loopback. The EPUB matched the purchased file. Importing it into a new temporary database reproduced revision `21b11f258801044a` with 28 chapters and 1,409 sections.
+
+| Check from the project root | Result |
+| --- | --- |
+| `.venv/bin/python -m unittest discover -s tests -v` | 61 passed, including a mobile and desktop browser check |
+| `.venv/bin/python -m review.study_eval` | 24/24 with generation disabled |
+| `.venv/bin/python -m review.study_eval --model apple-local` | 25/25 on the preparation Mac |
+| `.venv/bin/python -m review.study_eval --demo` | 16/16 without the purchased book |
+| `.venv/bin/python evaluate.py` | Lexical and hybrid each found 10/10 readings in the top three. The experimental chapter-vector mode found 2/10. All five abstention checks passed. |
+| `.venv/bin/python -m review.compare_sections` | Default retrieval found all 18 assigned readings in the top three. See the comparison below. |
+| `ALPINE_MODEL="" .venv/bin/python review/probe.py` | All 19 source locations across 16 prompts matched the book index or a recognized provider URL. |
+| `node tests/verify_gift_download.cjs data/for-ian/*.epub gift/book.enc data/gift-book.key` | Download bytes, tamper rejection and retry passed. |
+| `.venv/bin/python gift_page.py --output public/index.html` | Standalone invitation built successfully. |
+
+The desk and reading changes are in `site/index.html`, `site/site.js`, `site/style.css`, `reader.py` and `retrieval.py`. Regression tests and automation are in `tests/test_desk.py`, `tests/test_epub.py` and `.github/workflows/checks.yml`. The setup and results are in `README.md` and `review/evidence.md`. Ian’s own chat connection and a qualified instructor’s review are still unverified.
+
 ## Can Ian use the tutor for a study session?
 
 On December 14, 2026, **24 of 24 generator-off scenarios passed** against Ian’s indexed tenth-edition EPUB (revision `21b11f258801044a`). The same study suite with the Mac’s on-device model enabled passed 25 of 25 scenarios, including an additional check for generated, cited explanations in the opening lesson and a navigation question. The contour follow-up checks an authored worked example and opens the cited book figure. These counts refer to scripted scenarios. [Runnable scenarios](study_eval.py)
 
 The gift-card question returned a supported definition of *bight* and a reading link that opened the glossary entry. The contour-interval reading opened with a working figure. All 13 WTC and 11 IAG course reading links opened their assigned sections. An unsaved quiz left the first lesson active, and a saved pass advanced the recommendation. The tutor rejected gear and practice-note edits without consent. The tested field decisions, mixed course/technique request, and emergency prompt reached their expected handoffs.
+
+The [Chromium check](../tests/test_desk.py) uses synthetic readings on a temporary desk. It opens the gift, follows a citation, grades without saving, saves a miss, checks that an older tab can recover the current question, and finishes the review after a reload. It also checks the progress count and a bookmarked lesson. [Installation and test commands](../README.md#for-someone-maintaining-the-gift)
 
 The runner also checks three questions that missed in the first evaluation. The quoted term in “I keep seeing ‘bight’ in my reading. What does that word mean?” now opens the glossary. A question about whether a compass is mandatory links to the WTC compass requirement, and a product warranty question refers Ian to the manufacturer.
 
@@ -39,12 +59,12 @@ The second command reads the index in a single read-only transaction. Each metho
 | Method | Labeled section first | Labeled section in top three |
 |---|---:|---:|
 | SQLite FTS5 BM25 alone | 12/18 | 17/18 |
-| Serving lexical retrieval | 16/18 | 17/18 |
-| Hybrid lexical and chapter vectors | 16/18 | 17/18 |
-| Lexical followed by heading-overlap reranking | 17/18 | 17/18 |
-| Same reranking with adjacent sections in the same chapter | 17/18 | 17/18 |
+| Serving lexical retrieval | 17/18 | 18/18 |
+| Hybrid lexical and chapter vectors | 17/18 | 18/18 |
+| Lexical followed by heading-overlap reranking | 18/18 | 18/18 |
+| Same reranking with adjacent sections in the same chapter | 18/18 | 18/18 |
 
-Measured December 12, 2026 on revision `21b11f258801044a`. The query “How do I read a topographic map?” missed its assigned section in the serving modes. A direct lesson link also lets Ian open an assigned reading. The command prints missed case numbers, lookup attempts and median elapsed time for the current machine.
+Measured December 17, 2026 on revision `21b11f258801044a`. The December 12 run missed “How do I read a topographic map?” in both serving modes. That question motivated a second search for a heading that matches all the terms after stemming. The tutor now finds “Reading a Topographic Map” and returns a passage from it. This is a regression check on a known example. The command prints missed case numbers, lookup attempts and median elapsed time for the current machine.
 
 Keep lexical retrieval as the default. Hybrid had the same hit counts and took longer on this index. Adding adjacent sections provided no gain over the identical reranker alone. The adjacency experiment traverses the EPUB's existing section order. An evaluation of Microsoft GraphRAG would require an entity/community index and a configured model. No such index or model was available for this comparison.
 

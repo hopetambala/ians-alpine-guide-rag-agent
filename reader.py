@@ -24,5 +24,5 @@ def render(db, revision, sid):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{heading} · Ian’s Alpine Guide</title>
 <link rel="stylesheet" href="/style.css"></head><body><main class="reader">
-<a href="/">← Study desk</a><p class="status">Freedom of the Hills · 10th edition · {escape(row['chapter'])}</p>
+<a href="/#desk">← Study desk</a><p class="status">Freedom of the Hills · 10th edition · {escape(row['chapter'])}</p>
 <h1>{heading}</h1>{''.join(blocks)}<footer>EPUB location · {escape(row['locator'])}</footer></main></body></html>""".encode()

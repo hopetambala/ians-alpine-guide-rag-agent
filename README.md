@@ -43,6 +43,8 @@ The agent can start the local reader to serve the citations it shares in chat. L
 python3 alpine.py serve
 ```
 
+On that computer, open the [study desk](http://127.0.0.1:8741/#desk) to ask a question or go straight to [Plan your learning](http://127.0.0.1:8741/#lesson-first-steps). The local homepage also has **Lessons** and **Study desk** links. You can bookmark an individual lesson. The public gift preview keeps these controls private.
+
 ## Start learning with the book
 
 In your connected chat, say “Use Ian’s Alpine Guide to teach me mountaineering.” Ian starts with a reading, an activity and a knowledge check. His general path covers ten lessons, including map reading, compass vocabulary, packing, camp planning and preparing questions for supervised practice. A saved missed concept comes up for review. Grading works with the save box clear.
@@ -98,12 +100,15 @@ python3 alpine.py --db data/demo.sqlite3 demo
 python3 alpine.py --db data/demo.sqlite3 ask "How did Ian store his notebook?"
 ```
 
-To run the checks, install the optional PDF and MCP dependencies in a virtual environment. The last three commands use a locally indexed tenth-edition EPUB. The review probe works on a temporary copy and leaves the study record alone.
+To run all checks, install the test dependencies and Chromium in a virtual environment. The browser check uses synthetic readings and a temporary notebook. The last four commands use a locally indexed tenth-edition EPUB. The study scenarios and review probe work on temporary copies.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt -r requirements-mcp.txt
+.venv/bin/python -m pip install -r requirements.txt -r requirements-mcp.txt cryptography playwright
+.venv/bin/python -m playwright install --only-shell chromium
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m review.study_eval --demo
+.venv/bin/python -m review.study_eval
 .venv/bin/python evaluate.py
 .venv/bin/python -m review.compare_sections
 .venv/bin/python review/probe.py

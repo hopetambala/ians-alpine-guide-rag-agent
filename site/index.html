@@ -119,7 +119,7 @@
         </div>
       </section>
       <!-- interactive-desk:begin -->
-      <div id="local-desk" hidden>
+      <div id="local-desk">
       <section id="path" class="home-section"><div class="section-head"><h2>Lessons</h2><span id="progress" role="status"></span></div>
         <div class="course"><nav id="lessons" aria-label="Choose a lesson"></nav><article class="lesson" id="lesson"><p>Loading lessons…</p></article></div>
       </section>
@@ -127,7 +127,10 @@
         <form id="ask"><label for="question">What are you studying?</label><textarea id="question" maxlength="1000" rows="3" required placeholder="What is a bight?"></textarea><div class="actions"><button id="submit">Ask question <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="example" hidden>Use an example</button></div></form>
         <button type="button" class="text-button" id="start-session" hidden>Start my lesson →</button>
         <div id="answer" aria-live="polite"></div></section>
-        <aside id="agents"><h2>Study in your chat app</h2><p>Once your chat is connected, you can ask about a passage there or return to a question you saved for review.</p>
+        <aside id="agents"><h2>Keep studying</h2>
+          <a class="resource" href="#path">Browse lessons <span aria-hidden="true">↑</span></a>
+          <a class="resource" href="/course-prep">Compare course paths <span aria-hidden="true">↗</span></a>
+          <a class="resource" href="/companion">Open your field notebook <span aria-hidden="true">↗</span></a>
           <a class="resource" href="#agent-setup">Find the setup message <span aria-hidden="true">↑</span></a>
           <details><summary>Connect an app over HTTP</summary><blockquote id="instruction">Read the agent guide at the local address below. Check the active edition, help me work through the next lesson, and link each answer to its source. Ask me before saving a quiz result.</blockquote>
             <a class="resource" href="/llms.txt">Agent instructions ↗</a><a class="resource" href="/openapi.json">API schema ↗</a>
