@@ -1,4 +1,5 @@
 import base64
+import importlib.util
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -17,6 +18,35 @@ class GiftMarkup(HTMLParser):
 
 
 class GiftInvitationTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("playwright"), "Install Playwright and Chromium")
+    def test_wrapped_before_guide_media_loads(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        # Inspect layout during parsing, before a late script could hide a flash.
+        marker = '<div class="hero-art">'
+        probe = """<script>
+          window.initialView = ["gift-screen", "guide-title"].map(
+            id => document.getElementById(id).getClientRects().length > 0)
+        </script>"""
+        page_html = build().replace(marker, probe + marker, 1)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(reduced_motion="reduce")
+            page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=page_html))
+            for fragment in ("", "#book=" + "A" * 43, "#sample"):
+                with self.subTest(fragment=fragment):
+                    # Force a new document, not a same-page hash change.
+                    page.goto("about:blank")
+                    page.goto("https://example.org/gift/" + fragment)
+                    wrapped = fragment != "#sample"
+                    self.assertEqual(page.evaluate("window.initialView"), [wrapped, not wrapped])
+                    if wrapped:
+                        page.locator("#unwrap-gift").click()
+                    expect(page.locator("#guide-title")).to_be_visible()
+                    self.assertEqual(page.locator("[data-download-book]").first.is_visible(),
+                                     fragment.startswith("#book="))
+            browser.close()
+
     def test_panoramic_opening_is_the_default_for_the_printed_card_and_local_desk(self):
         public_page = build()
         for page in (public_page, (SITE / "index.html").read_text()):

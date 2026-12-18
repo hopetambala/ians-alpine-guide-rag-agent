@@ -14,8 +14,6 @@ def build():
     css = (SITE / "style.css").read_text().replace("url('/sierra.webp')", "url('" + image + "')")
     terrain = base64.b64encode((SITE / "terrain.webp").read_bytes()).decode("ascii")
     css = css.replace("url('/terrain.webp')", "url('data:image/webp;base64," + terrain + "')")
-    scripts = "\n".join("<script>" + (SITE / filename).read_text() + "</script>"
-                        for filename in ("gift-book.js", "gift.js"))
     before, live = page.split("<!-- interactive-desk:begin -->")
     _, after = live.split("<!-- interactive-desk:end -->")
     page = before + after
@@ -23,9 +21,8 @@ def build():
         '<body class="gift-home"': '<body class="gift-home" data-invitation',
         '<link rel="stylesheet" href="/style.css">': "<style>" + css + "</style>",
         '<script defer src="/site.js"></script>': "",
-        '<script defer src="/gift-book.js"></script>': "",
-        '<script defer src="/gift.js"></script>': "",
-        '</body>': scripts + "\n</body>",
+        '<script defer src="/gift-book.js"></script>': "<script>" + (SITE / "gift-book.js").read_text() + "</script>",
+        '<script src="/gift.js"></script>': "<script>" + (SITE / "gift.js").read_text() + "</script>",
         'src="/sierra.webp"': 'src="' + image + '"',
         'href="/setup"': 'href="' + SETUP + '"',
     }

@@ -1,12 +1,11 @@
 // The invitation opens like a gift. The local study desk remembers returning readers.
-(() => {
+(async () => {
   const cover = document.getElementById("gift-screen")
   const guide = document.getElementById("field-guide")
   const open = document.getElementById("unwrap-gift")
   const tag = document.getElementById("pull-tag")
   const instrument = tag.closest(".compass-instrument")
   const skip = document.getElementById("skip-gift")
-  const replay = document.getElementById("replay-gift")
   const invitation = document.body.hasAttribute("data-invitation")
   const openedKey = "ians-alpine-guide.gift-opened.v1"
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
@@ -15,8 +14,6 @@
   if (panoramic) cover.classList.add("panorama-opening")
   let flight
   let bookKey
-  const downloads = Array.from(document.querySelectorAll("[data-download-book]"))
-  const downloadStatuses = Array.from(document.querySelectorAll("[data-download-status]"))
 
   function readCard() {
     const fields = new URLSearchParams(location.hash.slice(1))
@@ -30,33 +27,7 @@
     }
     const validKey = values.length === 1 && values[0].length === 43 && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(values[0])
     bookKey = validKey ? values[0] : undefined
-    document.querySelectorAll("[data-card-unlocked], [data-download-book]").forEach(node => { node.hidden = !validKey })
-    const instructions = document.querySelectorAll("[data-card-instructions]")
-    instructions.forEach(node => { node.hidden = validKey })
-    const message = validKey ? "" : "Scan the QR code on your printed card again to unlock the download."
-    downloadStatuses.forEach(status => { status.textContent = message })
     return true
-  }
-
-  let downloadInProgress = false
-  for (const button of downloads) {
-    button.addEventListener("click", async () => {
-      if (!bookKey || downloadInProgress) return
-      downloadInProgress = true
-      downloads.forEach(control => { control.disabled = true })
-      downloadStatuses.forEach(status => { status.textContent = "" })
-      const status = button.closest("section").querySelector("[data-download-status]")
-      status.textContent = "Preparing your EPUB…"
-      try {
-        await window.downloadGiftBook(bookKey)
-        status.textContent = "Your download has started. Save the EPUB on your study computer."
-      } catch {
-        status.textContent = "The download didn’t start. Check your internet connection and try again, or rescan your printed card."
-      } finally {
-        downloadInProgress = false
-        downloads.forEach(control => { control.disabled = false })
-      }
-    })
   }
 
   function clearFlight() {
@@ -78,7 +49,7 @@
     }
     if (moveFocus) {
       window.scrollTo(0, 0)
-      document.getElementById("guide-title").focus({ preventScroll: true })
+      document.getElementById("guide-title")?.focus({ preventScroll: true })
     }
   }
 
@@ -205,6 +176,56 @@
     if (!ignoreTagClick || !event.detail) unwrap()
   })
   open.addEventListener("click", unwrap)
+  skip.addEventListener("click", () => reveal(true))
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && (!cover.hidden || flight)) reveal(true)
+  })
+
+  let opened = false
+  try { opened = localStorage.getItem(openedKey) === "yes" } catch { /* File URLs may disable storage. */ }
+  const fromCard = readCard()
+  if (fromCard || (!location.hash && (invitation || !opened))) wrap(false)
+
+  // The cover is interactive while the browser streams the illustrated guide.
+  await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }))
+  const downloads = Array.from(document.querySelectorAll("[data-download-book]"))
+  const downloadStatuses = Array.from(document.querySelectorAll("[data-download-status]"))
+
+  function showCard() {
+    document.querySelectorAll("[data-card-unlocked], [data-download-book]").forEach(node => { node.hidden = !bookKey })
+    const instructions = document.querySelectorAll("[data-card-instructions]")
+    instructions.forEach(node => { node.hidden = Boolean(bookKey) })
+    const message = bookKey ? "" : "Scan the QR code on your printed card again to unlock the download."
+    downloadStatuses.forEach(status => { status.textContent = message })
+  }
+  if (fromCard) showCard()
+
+  window.addEventListener("hashchange", () => {
+    if (readCard()) { showCard(); wrap(true); return }
+    if (location.hash && (!cover.hidden || flight)) reveal(false)
+  })
+
+  let downloadInProgress = false
+  for (const button of downloads) {
+    button.addEventListener("click", async () => {
+      if (!bookKey || downloadInProgress) return
+      downloadInProgress = true
+      downloads.forEach(control => { control.disabled = true })
+      downloadStatuses.forEach(status => { status.textContent = "" })
+      const status = button.closest("section").querySelector("[data-download-status]")
+      status.textContent = "Preparing your EPUB…"
+      try {
+        await window.downloadGiftBook(bookKey)
+        status.textContent = "Your download has started. Save the EPUB on your study computer."
+      } catch {
+        status.textContent = "The download didn’t start. Check your internet connection and try again, or rescan your printed card."
+      } finally {
+        downloadInProgress = false
+        downloads.forEach(control => { control.disabled = false })
+      }
+    })
+  }
+
   for (const button of document.querySelectorAll("[data-copy-from]")) {
     const source = document.getElementById(button.dataset.copyFrom)
     const status = button.parentElement.querySelector('[role="status"]')
@@ -232,7 +253,7 @@
       }
     })
   }
-  skip.addEventListener("click", () => reveal(true))
+  const replay = document.getElementById("replay-gift")
   replay.hidden = false
   replay.addEventListener("click", () => {
     wrap(true)
@@ -244,15 +265,4 @@
       video.play().catch(() => { /* The native play control remains available. */ })
     }
   })
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && (!cover.hidden || flight)) reveal(true)
-  })
-  window.addEventListener("hashchange", () => {
-    if (readCard()) { wrap(true); return }
-    if (location.hash && (!cover.hidden || flight)) reveal(false)
-  })
-
-  let opened = false
-  try { opened = localStorage.getItem(openedKey) === "yes" } catch { /* File URLs may disable storage. */ }
-  if (readCard() || (!location.hash && (invitation || !opened))) wrap(false)
 })()
