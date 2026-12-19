@@ -243,6 +243,30 @@
     })
   }
 
+  const choice = document.querySelector(".app-choice")
+  const setup = document.getElementById("setup-prompt")
+  const copySetup = document.getElementById("copy-prompt")
+  const copyLabel = copySetup.textContent
+  function chooseClient() {
+    const client = choice.querySelector("input:checked").value
+    const claude = client === "Claude Code"
+    document.querySelectorAll("[data-client]").forEach(node => {
+      node.hidden = node.dataset.client !== client
+    })
+    document.getElementById("setup-label").textContent = claude
+      ? "Claude Code setup prompt that should do everything for you"
+      : "Codex setup message"
+    const instructions = claude
+      ? "Connect the alpine-guide MCP server to Claude Code with local scope from the guide’s project folder."
+      : "Connect the alpine-guide MCP server to my local Codex configuration."
+    setup.value = instructions + "\n\n" + setup.defaultValue
+    copySetup.textContent = copyLabel
+    document.getElementById("copy-status").textContent = ""
+  }
+  choice.hidden = false
+  choice.addEventListener("change", chooseClient)
+  chooseClient()
+
   for (const button of document.querySelectorAll("[data-copy-from]")) {
     const source = document.getElementById(button.dataset.copyFrom)
     const status = button.parentElement.querySelector('[role="status"]')
@@ -253,7 +277,7 @@
       try {
         await navigator.clipboard.writeText(isField ? source.value : source.textContent)
         button.textContent = "Copied ✓"
-        status.textContent = "Paste the prompt into your AI chat."
+        status.textContent = "Paste into " + choice.querySelector("input:checked").value + "."
       } catch {
         if (isField) {
           source.focus()

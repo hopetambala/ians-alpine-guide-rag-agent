@@ -110,13 +110,66 @@ class GiftInvitationTests(unittest.TestCase):
             self.assertIn('name="referrer" content="no-referrer"', hero)
             self.assertNotIn("#book=", page)
             self.assertFalse(any(tag == "input" and attrs.get("type") == "file" for tag, attrs in nodes))
-            self.assertIn('id="start-guide" href="#setup-prompt"', hero)
+            self.assertIn('id="start-guide" href="#agent-setup"', hero)
+            for term in ("AI harness", "RAG-based AI Agent", "retrieval-augmented generation (RAG)"):
+                self.assertIn(term, hero)
+            for term in ("Claude Code", "Codex", "EPUB"):
+                self.assertIn(term, handoff)
+            self.assertLess(hero.index("data-download-book"), hero.index('id="start-guide"'))
             prompt = next(attrs for tag, attrs in nodes if tag == "textarea" and attrs["id"] == "setup-prompt")
             self.assertIn("readonly", prompt)
             self.assertIn("https://github.com/hopetambala/ians-alpine-guide-rag-agent", handoff)
             self.assertIn("https://hopetambala.github.io/ians-alpine-guide-rag-agent/setup.md", handoff)
             self.assertIn("call guide_status", handoff)
             self.assertIn("secure tunnel", handoff)
+
+    @unittest.skipUnless(importlib.util.find_spec("playwright"), "Install Playwright and Chromium")
+    def test_client_selection_and_first_chat_on_phone_and_desktop(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        html = build()
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            for width in (390, 1280):
+                with self.subTest(width=width):
+                    page = browser.new_page(viewport={"width": width, "height": 844},
+                                            reduced_motion="reduce")
+                    page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html))
+                    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+                        value: {writeText: async text => { window.copied = text }}
+                    })""")
+                    card = "A" * 43
+                    page.goto("https://example.org/gift/#book=" + card)
+                    page.locator("#unwrap-gift").click()
+                    page.locator("#start-guide").click()
+                    expect(page.locator(".save-book")).to_be_in_viewport()
+                    expect(page.get_by_role("radio", name="Claude Code")).to_be_checked()
+                    for client, other, detail in (("Claude Code", "Codex", "local scope"),
+                                                  ("Codex", "Claude Code", "local Codex configuration")):
+                        page.get_by_role("radio", name=client).check()
+                        expect(page.locator("#copy-prompt")).to_have_text("Copy setup message")
+                        label = ("Claude Code setup prompt that should do everything for you"
+                                 if client == "Claude Code" else "Codex setup message")
+                        expect(page.locator("#setup-label")).to_have_text(label)
+                        for step in (".connect-app", ".first-chat"):
+                            expect(page.locator(f'{step} [data-client="{client}"]')).to_be_visible()
+                            expect(page.locator(f'{step} [data-client="{other}"]')).to_be_hidden()
+                        page.locator("#copy-prompt").click()
+                        expect(page.locator("#copy-status")).to_contain_text(client)
+                        copied = page.evaluate("window.copied")
+                        self.assertEqual(copied, page.locator("#setup-prompt").input_value())
+                        self.assertIn(detail, copied)
+                        self.assertIn("alpine-guide MCP", copied)
+                        self.assertNotIn(other, copied)
+                        self.assertNotIn(card, copied)
+                        self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+                    page.locator('[data-copy-from="first-prompt"]').click()
+                    first = page.evaluate("window.copied")
+                    self.assertLess(first.index("guide_status"), first.index("ask_guide"))
+                    self.assertIn("What is a bight?", first)
+                    self.assertNotIn(card, first)
+                    page.close()
+            browser.close()
 
     def test_offline_invitation_has_working_destinations_and_embedded_assets(self):
         page = build()
@@ -143,9 +196,11 @@ class GiftInvitationTests(unittest.TestCase):
         for attr, filename in (("poster", "contour-preview.png"), ("src", "contour-preview.mp4")):
             self.assertEqual(base64.b64decode(video[attr].split(",", 1)[1]), (SITE / filename).read_bytes())
         prompts = {attrs["data-copy-from"] for tag, attrs in nodes if tag == "button" and "data-copy-from" in attrs}
-        self.assertEqual(prompts, {"setup-prompt", "map-prompt", "course-prompt", "practice-prompt", "area-prompt", "next-prompt"})
+        self.assertEqual(prompts, {"setup-prompt", "first-prompt", "map-prompt", "course-prompt",
+                                   "practice-prompt", "area-prompt", "next-prompt"})
         self.assertTrue(prompts <= ids)
-        self.assertIn('Call ask_guide with “What is a contour interval?”', page)
+        self.assertIn("Use Ian’s Alpine Guide to explain what a contour interval is", page)
+        self.assertIn("Chapter 5, Navigation and Communication → Contour Lines", page)
         self.assertNotIn("/api/", page)
         self.assertNotIn("/sierra.webp", page)
         self.assertNotIn("Loading lessons", page)

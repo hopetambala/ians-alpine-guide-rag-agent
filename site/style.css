@@ -73,9 +73,9 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 .gift-bar,.site-head,.home-main,.site-foot,.gift-layout{width:min(100% - clamp(36px,8vw,112px),1240px);max-width:none;margin-inline:auto;padding-inline:0}
 .gift-bar,.site-head{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:74px;border-bottom:1px solid var(--line)}
 .gift-bar .quiet{padding:8px}
-.guide-hero h1{font-weight:400;font-size:clamp(58px,7.15vw,108px);line-height:.97;letter-spacing:-.067em}
+.guide-hero h1{font-weight:400;font-size:clamp(50px,6.15vw,86px);line-height:.97;letter-spacing:-.055em;text-wrap:balance}
 .guide-hero h1 em{color:var(--rust);font-weight:400}
-.hero-copy>p:not(.eyebrow){max-width:35em;font-size:clamp(17px,1.6vw,22px);line-height:1.48;color:#344b40;margin:23px 0 26px;text-wrap:pretty}
+.hero-copy>p:not(.eyebrow){max-width:35em;font-size:clamp(17px,1.4vw,20px);line-height:1.48;color:#344b40;margin:18px 0;text-wrap:pretty}
 .skip-content{position:absolute;left:1rem;top:0;transform:translateY(-150%);padding:8px;background:white;z-index:1}
 .skip-content:focus{transform:translateY(0)}
 .site-head nav{align-items:center;flex-wrap:wrap}.site-head nav>a{text-decoration:none}.site-head nav>a:hover{text-decoration:underline}
@@ -85,8 +85,12 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
   #lessons{position:relative;max-height:32vh;overflow-y:auto;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
   #lessons button{flex-shrink:0}
 }
+.gift-note{font:18px/1.45 Georgia,serif;text-align:center;margin:26px auto 0;max-width:41ch;text-wrap:balance}
+.hero-copy .actions{margin:24px 0 0}
+.hero-copy [data-download-book]:not([hidden]) + #start-guide{color:var(--ink);background:transparent}
+.hero-copy [data-download-book]:not([hidden]) + #start-guide:hover{background:var(--faint)}
 .hero-art{min-width:0}.hero-art .replay{display:block;margin:14px 0 0 auto;text-decoration:underline;text-underline-offset:4px}
-.guide-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(26px,4vw,72px);padding-block:clamp(36px,6vw,78px);border-bottom:3px double var(--ink)}
+.guide-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(26px,4vw,72px);padding-block:clamp(36px,4vw,58px);border-bottom:3px double var(--ink)}
 .hero-photo{border:1px solid #bdb9a9;background:var(--cream);padding:8px;transform:rotate(1.6deg);box-shadow:2px 6px 0 #d9d5c2}
 .hero-photo img{display:block;width:100%;height:clamp(265px,32vw,450px);object-fit:cover}
 .inline-link{font-weight:650;font-size:15px;text-underline-offset:5px}
@@ -94,7 +98,7 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 .how{border-bottom:1px solid var(--line)}.how-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:26px}
 .how-grid article{min-width:0}.how-grid article+article{border-left:1px solid var(--line);padding-left:24px}
 .how-grid article>p{font-size:16px;line-height:1.5;margin:.7em 0 .85em}
-.home-main h2{font-size:clamp(31px,3.2vw,46px)}.how-grid h3{color:var(--rust);font-size:clamp(23px,2vw,29px)}
+.home-main h2{text-wrap:balance;font-size:clamp(31px,3.2vw,46px)}.how-grid h3{color:var(--rust);font-size:clamp(23px,2vw,29px)}
 .home-main .spread{border-top:1px solid var(--line);padding-block:clamp(34px,5vw,62px)}
 #agents h2{font-size:31px}#agents details{margin:18px 0}summary{cursor:pointer}
 .next-stops{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-bottom:38px;background:#4a6659;border:1px solid var(--ink);border-radius:5px;overflow:hidden}
@@ -119,7 +123,7 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
   .gift-bar,.site-head{min-height:59px}.gift-bar .quiet{font-size:13px;padding-right:0}
   .site-head{align-items:flex-start;flex-direction:column;gap:10px;padding-block:14px}
   .site-head nav{width:100%;gap:clamp(9px,3vw,18px);font-size:13px}.site-head .replay{margin-left:auto;padding:0 0 0 10px;font-size:12px}
-  .guide-hero{grid-template-columns:1fr;gap:23px;padding-block:32px}.guide-hero h1{font-size:clamp(58px,15.2vw,77px)}
+  .guide-hero{grid-template-columns:1fr;gap:23px;padding-block:32px}.guide-hero h1{font-size:clamp(43px,12.8vw,72px)}
   .guide-hero .eyebrow{margin-bottom:12px}.hero-copy>p:not(.eyebrow){margin:16px 0}.hero-photo{margin-inline:4px}
   .hero-photo img{height:clamp(174px,48vw,255px)}.how-grid{grid-template-columns:1fr;gap:0;margin-top:14px}
   .how-grid article,.how-grid article+article{padding:15px 0;border-left:0}.how-grid article+article{border-top:1px solid var(--line)}
@@ -129,26 +133,77 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 @media(prefers-reduced-motion:reduce){.gift-screen *{animation:none!important;transition:none!important}}
 .lesson-divider{padding:12px 16px 6px;font-weight:650;font-size:12px;color:#495e50}
 
-.agent-setup{display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(26px,5vw,76px);padding-block:clamp(36px,5.6vw,74px);border-bottom:1px solid var(--line);scroll-margin-top:14px}
-.agent-intro .eyebrow{margin-bottom:10px}.agent-intro h2{font-size:clamp(37px,4.2vw,62px)}
-.agent-intro p:not(.eyebrow){max-width:53ch;margin:12px 0;font-size:16px;line-height:1.5}
+.agent-setup {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:32px clamp(24px,5vw,66px);
+  padding-top:clamp(32px,4vw,56px);
+  counter-reset:step;
+  font-size:16px;
+}
+.agent-setup > :is(#preview,.save-book,.first-chat){grid-column:1/-1}
+.agent-setup .eyebrow{margin-bottom:9px}
+.agent-setup p{margin:10px 0 0}
+.agent-setup code{overflow-wrap:anywhere}
+.setup-step{position:relative;padding-left:52px}
+.setup-step::before {
+  counter-increment:step;
+  content:counter(step);
+  position:absolute;left:0;top:0;
+  width:36px;height:36px;
+  border:1px solid var(--rust);border-radius:50%;
+  color:var(--rust);text-align:center;font:italic 23px/34px Georgia,serif;
+}
+.setup-step h3{font-size:clamp(26px,2.4vw,33px);line-height:1.15}
+.save-book{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);padding-bottom:28px}
+.save-book p{max-width:78ch}
+.save-book button{flex:none}
+.app-choice{border:0;display:flex;gap:8px;padding:0;min-width:0;flex-wrap:wrap;margin:16px 0}
+.app-choice legend{font-size:14px;margin-bottom:8px;padding:0}
+.app-choice label {
+  display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px;margin:0;
+  font:600 15px/1.25 system-ui,sans-serif;border:1px solid #879889;border-radius:4px;padding:10px 14px;
+}
+.app-choice input{margin:0;accent-color:var(--ink);width:16px;height:16px}
+.app-choice label:has(:checked){background:#e7ecdf;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.connect-app .inline-link{display:inline-block;margin:16px 0 10px}
+.connect-app details,.privacy-note{font-size:14px}
+.privacy-note{border-left:2px solid var(--rust);padding-left:12px;color:#414e45}
+.first-chat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,66px);border-top:1px solid var(--line);padding-top:32px}
+.first-chat::before{top:32px}
+.first-chat blockquote{margin:0;border-color:var(--rust);font:19px/1.45 Georgia,serif}
 .agent-prompt{align-self:center;min-width:0;padding:clamp(17px,2.7vw,33px);border:1px solid #b9c6ad;border-radius:5px;background:#e7ecdf}
-.agent-prompt label{font-size:18px;font-family:"Hedvig Letters Serif",Georgia,serif}
-.agent-prompt textarea{color:var(--ink);font:14px/1.54 "Source Sans 3",system-ui,sans-serif;min-height:145px;background:#fffdf6;border-color:#a1b19f;overflow-wrap:anywhere}
+.agent-prompt label{font-size:clamp(19px,2vw,23px);font-family:"Hedvig Letters Serif",Georgia,serif}
+@media(min-width:1100px){
+  /* Fit the two-line Claude heading into the space above the prompt. */
+  .connect-app:has([value="Claude Code"]:checked) + .agent-prompt label{line-height:1.15;margin-top:-.75em;text-wrap:balance}
+}
+.agent-prompt textarea{field-sizing:content;max-height:26rem;color:var(--ink);font:14px/1.54 "Source Sans 3",system-ui,sans-serif;min-height:145px;background:#fffdf6;border-color:#a1b19f;overflow-wrap:anywhere}
 .copy-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .copy-actions span{font-size:14px;line-height:1.35}
-@media(max-width:650px){
-  .agent-setup{grid-template-columns:1fr;gap:20px}.agent-intro h2 br{display:none}
-  .hero-photo img{height:clamp(126px,30vw,172px)}
-  .agent-prompt textarea{min-height:170px}
+@media(max-width:800px){
+  .agent-setup,.first-chat{grid-template-columns:minmax(0,1fr);gap:22px}
+  .save-book{align-items:flex-start;flex-direction:column;gap:14px}
 }
-.hero-copy>p.book-handoff:not(.eyebrow){padding-left:14px;border-left:2px solid #a15c41;font-size:16px;margin:0 0 20px}
+@media(max-width:650px){
+  .hero-photo img{height:clamp(126px,30vw,172px)}
+  .agent-prompt textarea{max-height:15rem}
+  .hero-copy .actions{gap:12px}
+  .hero-copy .actions .primary{width:100%}
+  .hero-copy .inline-link{margin:auto;padding:6px}
+  .gift-note{font-size:16px}
+  .agent-setup .setup-step{padding-left:0}
+  .setup-step h3{padding-left:44px;line-height:1.22}
+  .setup-step::before{width:30px;height:30px;font-size:20px;line-height:28px}
+  .app-choice label{padding:10px}
+  .first-chat{padding-top:22px}
+  .first-chat::before{top:22px}
+}
 .gift-home .download-status:empty{display:none}
-.gift-home .hero-copy>p.download-status,.agent-intro .download-status{font-size:15px;margin:10px 0;color:#344b40}
-.gift-home .book-link{padding:9px 0;margin-bottom:6px;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.gift-home .hero-copy>p.download-status,.save-book .download-status{font-size:15px;margin:10px 0;color:#344b40}
 
 
-/* A worked example between the introduction and the connection steps. */
+/* A conversation from the navigation lesson. */
 .sample-lesson {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -173,17 +228,15 @@ footer{border-top:1px solid var(--line);padding-top:15px;padding-bottom:30px;fon
 .sample-copy > p:not(.eyebrow) { max-width: 42ch; line-height: 1.6; }
 .sample-copy blockquote { overflow-wrap: anywhere; margin: 18px 0; border-color: #d69b66; }
 .sample-copy .copy-actions button { background: #fff9e8; color: #173a33; }
-#study-prompts .copy-actions { align-items: flex-start; }
+#study-prompts article { display:flex; flex-direction:column; }
+#study-prompts .copy-actions { margin-top:auto; padding-top:12px; align-items:flex-start; }
 .sample-figure { min-width: 0; margin: 0; }
 .sample-figure video { background: var(--paper); width: 100%; height: auto; display: block; border: 1px solid #aebaa6; border-radius: 3px; }
 .sample-figure figcaption { font-size: 13px; margin-top: 8px; color: #e5e7d8; }
-.setup-steps { padding-left: 1.5em; }
-.setup-steps li { padding-left: 5px; }
-.setup-steps li::marker { color: var(--rust); font-family: Georgia,serif; font-weight: bold; }
-.agent-intro .setup-steps p { margin: 4px 0 12px; }
-.agent-prompt .path-hint { font-size: 14px; line-height: 1.5; }
-.path-hint code { overflow-wrap: anywhere; }
-.agent-intro > .inline-link { display: inline-block; margin-top: 10px; }
+.sample-copy .sample-source{font-size:14px;color:#edbc89}
+.sample-copy blockquote{margin-top:6px}
+.sample-copy p:has(>strong){margin-bottom:4px}
+.sample-copy p:has(>strong)+p{margin-top:4px}
 @media(max-width:650px) {
   .sample-lesson { grid-template-columns: 1fr; }
   .site-foot { align-items: flex-start; }
